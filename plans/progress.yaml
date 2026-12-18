@@ -13,7 +13,7 @@ notes:
 items:
   # ---------- M0 – Šedá sjezdovka
   - {id: M0-1, milestone: M0, name: "kostra repa, CI, nasazení na Pages", size: M, status: hotovo,
-     started: 2026-12-18T11:09, done: 2026-12-18T11:25, evidence: ".github/workflows/ci.yml, pages.yml"}
+     started: 2026-12-18T11:09, done: 2026-12-18T11:25, commit: d03ba0b, evidence: "CI run 50275721505 zelené; pages run 50275754044 nasadil https://lioilsources.github.io/Sjezd/ (HTTP 200, npm run smoke bez chyb)"}
   - {id: M0-2, milestone: M0, name: "src/sim: konstanty, TrackFrame, sjezdovka, fyzika lyžaře, start bota, bot", size: L, status: hotovo,
      started: 2026-12-18T11:09, done: 2026-12-18T11:19, evidence: "npm run golden: 6/6 běhů sjezd* v toleranci"}
   - {id: M0-3, milestone: M0, name: "npm run sim a npm run golden", size: S, status: hotovo,
@@ -35,7 +35,7 @@ items:
   - {id: M0-A3, milestone: M0, name: "60 fps na desktopu", size: S, status: "čeká na Ol1na",
      started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "fps v HUD; headless test běží jen na softwarovém renderu"}
   - {id: M0-A4, milestone: M0, name: "STOP: Ol1n odjede 10 jízd a řekne, jestli to v šedé baví", size: S, status: "čeká na Ol1na",
-     started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "odkaz na Pages"}
+     started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "https://lioilsources.github.io/Sjezd/"}
 
   # ---------- další milníky (rozpad na položky při zahájení)
   - {id: M1-1, milestone: M1, name: "šedé koryto: profil, fyzika v korytě, 3 disciplíny, boti, 12 zlatých běhů, plot", size: L, status: todo}
