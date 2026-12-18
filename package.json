@@ -11,7 +11,8 @@
     "sim": "tsx tools/simCli.ts",
     "golden": "tsx tools/golden.ts",
     "progress": "tsx tools/progress.ts",
-    "smoke": "tsx tools/smoke.ts"
+    "smoke": "tsx tools/smoke.ts",
+    "smoke:mobile": "tsx tools/smokeMobile.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0"
