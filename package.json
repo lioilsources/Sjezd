@@ -1,0 +1,29 @@
+{
+  "name": "sjezd",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "sim": "tsx tools/simCli.ts",
+    "golden": "tsx tools/golden.ts",
+    "progress": "tsx tools/progress.ts",
+    "smoke": "tsx tools/smoke.ts"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^9.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "lil-gui": "^0.21.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "yaml": "^2.8.0"
+  }
+}

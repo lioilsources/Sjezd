@@ -1,0 +1,48 @@
+# Progress of Sjezd. Rules: PROGRESS.md (top). Regenerate: npm run progress.
+# One item = one scope point or acceptance criterion of SJEZD_PLAN ch. 17.
+# size: S = 1, M = 2, L = 4 points, set once. status: todo | wip | hotovo | čeká na Ol1na | ověřeno (Ol1n only).
+milestones: [M0, M1, M2, M3, M4, M5, M6, M7, M8]
+
+notes:
+  - "Fyzika sjezdu: plán a refsim se nerozcházejí. Refsim `assisted=True` vypíná i pád při tvrdém dopadu; v TS je to samostatný přepínač `softLanding` vedle `clampSkid` a `autoPrejump`."
+  - "Odraz od sítě v Asistovaném režimu (kap. 9.3) v refsim není: přepínač `netBounce`, ve zlatých bězích vypnutý."
+  - "FOV z kap. 11 (78° / 14°) je brané jako vodorovné (`FOVMODE_HORIZONTAL_FIXED`), aby nezáviselo na poměru stran."
+  - "M0 startuje startem bota (4,88 m/s) po mezerníku; startovní sekvence s odpichy přijde v M3."
+  - "Lokální složka se jmenuje `Sesup`, repo na GitHubu `Sjezd` (Q1, výchozí volba)."
+
+items:
+  # ---------- M0 – Šedá sjezdovka
+  - {id: M0-1, milestone: M0, name: "kostra repa, CI, nasazení na Pages", size: M, status: hotovo,
+     started: 2026-12-18T11:09, done: 2026-12-18T11:25, evidence: ".github/workflows/ci.yml, pages.yml"}
+  - {id: M0-2, milestone: M0, name: "src/sim: konstanty, TrackFrame, sjezdovka, fyzika lyžaře, start bota, bot", size: L, status: hotovo,
+     started: 2026-12-18T11:09, done: 2026-12-18T11:19, evidence: "npm run golden: 6/6 běhů sjezd* v toleranci"}
+  - {id: M0-3, milestone: M0, name: "npm run sim a npm run golden", size: S, status: hotovo,
+     started: 2026-12-18T11:15, done: 2026-12-18T11:19, evidence: "npm run sim -- --discipline sjezd --scenario bot; npm run golden"}
+  - {id: M0-4, milestone: M0, name: "test determinismu a TrackFrame proti tabulce kap. 5", size: S, status: hotovo,
+     started: 2026-12-18T11:17, done: 2026-12-18T11:19, evidence: "npm test (tests/determinism, tests/trackFrame)"}
+  - {id: M0-5, milestone: M0, name: "šedý obraz: pás s pruhy po 10 m, brány jako kvádry, sítě jako čáry", size: M, status: hotovo,
+     started: 2026-12-18T11:20, done: 2026-12-18T11:25, evidence: "npm run smoke (snímky v run/)"}
+  - {id: M0-6, milestone: M0, name: "kamera podle kap. 11 bez otřesu, klidná kamera C", size: S, status: hotovo,
+     started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "npm run smoke; src/camera/rig.ts"}
+  - {id: M0-7, milestone: M0, name: "klávesnice, ladicí HUD (čas, rychlost, G, těžiště, smyk, skok), restart R", size: M, status: hotovo,
+     started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "npm run smoke (HUD na snímku)"}
+  - {id: M0-8, milestone: M0, name: "ladicí panel lil-gui s parametry kap. 6.2 naživo", size: S, status: hotovo,
+     started: 2026-12-18T11:28, done: 2026-12-18T11:25, evidence: "?debug na nasazené stránce"}
+  - {id: M0-A1, milestone: M0, name: "zlaté testy projdou", size: S, status: hotovo,
+     started: 2026-12-18T11:15, done: 2026-12-18T11:19, evidence: "npm test, CI"}
+  - {id: M0-A2, milestone: M0, name: "bot jede jako duch", size: S, status: hotovo,
+     started: 2026-12-18T11:28, done: 2026-12-18T11:25, evidence: "průsvitný duch Trenér, mezičas proti němu v HUD"}
+  - {id: M0-A3, milestone: M0, name: "60 fps na desktopu", size: S, status: "čeká na Ol1na",
+     started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "fps v HUD; headless test běží jen na softwarovém renderu"}
+  - {id: M0-A4, milestone: M0, name: "STOP: Ol1n odjede 10 jízd a řekne, jestli to v šedé baví", size: S, status: "čeká na Ol1na",
+     started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "odkaz na Pages"}
+
+  # ---------- další milníky (rozpad na položky při zahájení)
+  - {id: M1-1, milestone: M1, name: "šedé koryto: profil, fyzika v korytě, 3 disciplíny, boti, 12 zlatých běhů, plot", size: L, status: todo}
+  - {id: M2-1, milestone: M2, name: "těžiště: gyro, dotyk, slučování, ?gyrotest, kvantizace", size: L, status: todo}
+  - {id: M3-1, milestone: M3, name: "jízda: stavy, starty, brány, režimy, menu, výsledky, rekord, i18n", size: L, status: todo}
+  - {id: M4-1, milestone: M4, name: "pocit: kamera naplno, částice, zvuk, npm run shots", size: L, status: todo}
+  - {id: M5-1, milestone: M5, name: "obraz: materiály, scenérie, výkon", size: L, status: todo}
+  - {id: M6-1, milestone: M6, name: "duch: záznam, přehrání, sdílení", size: M, status: todo}
+  - {id: M7-1, milestone: M7, name: "žebříček: Go server, klient, verify", size: L, status: todo}
+  - {id: M8-1, milestone: M8, name: "ven: PWA, olin.now, ladění", size: M, status: todo}

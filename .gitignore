@@ -1,0 +1,9 @@
+node_modules/
+dist/
+run/
+reference/
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
