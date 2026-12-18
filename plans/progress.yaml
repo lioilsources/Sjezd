@@ -1,13 +1,15 @@
 # Progress of Sjezd. Rules: PROGRESS.md (top). Regenerate: npm run progress.
 # One item = one scope point or acceptance criterion of SJEZD_PLAN ch. 17.
 # size: S = 1, M = 2, L = 4 points, set once. status: todo | wip | hotovo | čeká na Ol1na | ověřeno (Ol1n only).
-milestones: [M0, M1, M2, M3, M4, M5, M6, M7, M8]
+milestones: [M0, M2, M1, M3, M4, M5, M6, M7, M8]
 
 notes:
   - "Fyzika sjezdu: plán a refsim se nerozcházejí. Refsim `assisted=True` vypíná i pád při tvrdém dopadu; v TS je to samostatný přepínač `softLanding` vedle `clampSkid` a `autoPrejump`."
   - "Odraz od sítě v Asistovaném režimu (kap. 9.3) v refsim není: přepínač `netBounce`, ve zlatých bězích vypnutý."
   - "FOV z kap. 11 (78° / 14°) je brané jako vodorovné (`FOVMODE_HORIZONTAL_FIXED`), aby nezáviselo na poměru stran."
   - "M0 startuje startem bota (4,88 m/s) po mezerníku; startovní sekvence s odpichy přijde v M3."
+  - "Na přání Ol1na (2026-12-18, „z klávesnic se ovládání ladit ještě nedá“) je vstupní část M2 (gyro, dotyk) předřazená před M1, aby šel M0 posoudit na telefonu. Zbytek pořadí platí."
+  - "Křivka náklonu: po mrtvé zóně lineárně tak, aby plné výchylky (±1) bylo dosaženo přesně na `roll_full` / `pitch_full`."
   - "Lokální složka se jmenuje `Sesup`, repo na GitHubu `Sjezd` (Q1, výchozí volba)."
 
 items:
@@ -39,7 +41,18 @@ items:
 
   # ---------- další milníky (rozpad na položky při zahájení)
   - {id: M1-1, milestone: M1, name: "šedé koryto: profil, fyzika v korytě, 3 disciplíny, boti, 12 zlatých běhů, plot", size: L, status: todo}
-  - {id: M2-1, milestone: M2, name: "těžiště: gyro, dotyk, slučování, ?gyrotest, kvantizace", size: L, status: todo}
+  - {id: M2-1, milestone: M2, name: "gyro podle kap. 10.1: vektor tíže, orientace obrazovky, filtr, povolení na iOS, kalibrace, citlivost", size: M, status: hotovo,
+     started: 2026-12-18T11:30, done: 2026-12-18T11:50, evidence: "npm test (tests/gyro.test.ts: znaménka v obou polohách na šířku)"}
+  - {id: M2-2, milestone: M2, name: "dotyková páčka, akce, dvěma prsty 2× = restart", size: S, status: hotovo,
+     started: 2026-12-18T11:30, done: 2026-12-18T11:50, evidence: "npm run smoke:mobile (páčka a start na snímku)"}
+  - {id: M2-3, milestone: M2, name: "slučování zdrojů a kvantizace na int8 před simulací", size: S, status: hotovo,
+     started: 2026-12-18T11:30, done: 2026-12-18T11:50, evidence: "src/input/com.ts; tests/gyro.test.ts (q8)"}
+  - {id: M2-4, milestone: M2, name: "stránka ?gyrotest", size: S, status: hotovo,
+     started: 2026-12-18T11:40, done: 2026-12-18T11:50, evidence: "https://lioilsources.github.io/Sjezd/?gyrotest"}
+  - {id: M2-5, milestone: M2, name: "tečka těžiště v HUD, kamera reaguje na cx a cy, výzva k otočení na šířku", size: S, status: hotovo,
+     started: 2026-12-18T11:40, done: 2026-12-18T11:50, evidence: "npm run smoke:mobile"}
+  - {id: M2-A1, milestone: M2, name: "Ol1n na telefonu dojede náklonem, znaménka sedí v obou polohách na šířku", size: S, status: "čeká na Ol1na",
+     started: 2026-12-18T11:50, done: 2026-12-18T11:50, evidence: "?gyrotest a jízda v Asistovaném režimu (sjezd; koryto až po M1)"}
   - {id: M3-1, milestone: M3, name: "jízda: stavy, starty, brány, režimy, menu, výsledky, rekord, i18n", size: L, status: todo}
   - {id: M4-1, milestone: M4, name: "pocit: kamera naplno, částice, zvuk, npm run shots", size: L, status: todo}
   - {id: M5-1, milestone: M5, name: "obraz: materiály, scenérie, výkon", size: L, status: todo}
