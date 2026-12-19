@@ -1,14 +1,17 @@
-// Sjezd: grey piste (M0) with tilt / touch / keyboard controls (M2 input).
+// Sjezd: grey piste (M0) and ice trough (M1) with tilt / touch / keyboard controls (M2 input).
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { CameraRig } from "./camera/rig";
-import { lerpPose, Session } from "./game/session";
+import { isSled, lerpPose } from "./game/run";
+import { Session } from "./game/session";
+import { DISCIPLINES, type DisciplineId } from "./data/disciplines";
 import { isTouchDevice, loadSettings, saveSettings } from "./game/settings";
 import { Hud, type UiContext } from "./hud/hud";
 import { Com } from "./input/com";
@@ -16,7 +19,8 @@ import { Gyro, type Sensitivity } from "./input/gyro";
 import { Keyboard } from "./input/keyboard";
 import { Touch } from "./input/touch";
 import { buildPiste } from "./render/pisteMesh";
-import { worldAt } from "./render/world";
+import { buildTrough } from "./render/troughMesh";
+import { surfaceOf } from "./render/world";
 import { DT } from "./sim/const";
 import { initStage, tryLandscapeLock } from "./input/stage";
 
@@ -46,15 +50,15 @@ function startGame(): void {
   const sun = new DirectionalLight("sun", new Vector3(-0.4, -1, 0.5), scene);
   sun.intensity = 0.55;
 
-  const ses = new Session();
-  buildPiste(scene, ses.frame, ses.gates, ses.sim.sFin);
+  const settings = loadSettings();
+  const wanted = params.get("d") as DisciplineId | null;
+  const ses = new Session(wanted && DISCIPLINES.includes(wanted) ? wanted : settings.discipline);
   const rig = new CameraRig(scene);
   const hud = new Hud(ui);
   const kb = new Keyboard();
   const touch = new Touch(window);
   const gyro = new Gyro();
   const com = new Com(kb, touch, gyro);
-  const settings = loadSettings();
   const touchUi = isTouchDevice();
   rig.calm = settings.calm;
   gyro.sensitivity = settings.sensitivity;
@@ -63,14 +67,32 @@ function startGame(): void {
   com.setMode(settings.control ?? (touchUi && Gyro.supported() ? "tilt" : "touch"));
   if (com.mode === "tilt" && !gyro.needsPermission()) void gyro.enable();
 
-  // Coach ghost: translucent box silhouette
+  // Both tracks share the scene; each is built on first use and only one is enabled.
+  const tracks = new Map<string, AbstractMesh[]>();
+  function showTrack(): void {
+    const id = ses.frame.recipe.id;
+    if (!tracks.has(id)) {
+      const n = scene.meshes.length;
+      if (isSled(ses.discipline)) buildTrough(scene, ses.frame, ses.run.sFin);
+      else buildPiste(scene, ses.frame, ses.gates, ses.run.sFin);
+      tracks.set(id, scene.meshes.slice(n));
+    }
+    for (const [k, meshes] of tracks) for (const m of meshes) m.setEnabled(k === id);
+  }
+
+  // Coach ghost: translucent box silhouette, sized per discipline
   const ghostMat = new StandardMaterial("ghost", scene);
   ghostMat.diffuseColor = new Color3(0.3, 0.9, 1.0);
   ghostMat.emissiveColor = new Color3(0.1, 0.4, 0.5);
   ghostMat.alpha = 0.35;
-  const ghost = CreateBox("ghost", { width: 0.5, height: 1.7, depth: 0.35 }, scene);
+  const GHOST_SIZE: Record<DisciplineId, [number, number, number]> = {
+    sjezd: [0.5, 1.7, 0.35], bob: [0.8, 0.8, 2.8], skeleton: [0.45, 0.3, 1.8], sane: [0.45, 0.3, 1.8],
+  };
+  const ghost = CreateBox("ghost", { size: 1 }, scene);
   ghost.material = ghostMat;
   ghost.isPickable = false;
+  ghost.rotationQuaternion = new Quaternion();
+  showTrack();
 
   let paused = false;
   let acc = 0;
@@ -84,6 +106,16 @@ function startGame(): void {
     paused = false;
     readyAt = performance.now();
   }
+
+  function setDiscipline(d: DisciplineId): void {
+    ses.discipline = d;
+    settings.discipline = d;
+    saveSettings(settings);
+    restart();
+    showTrack();
+    onDiscipline();
+  }
+  let onDiscipline = () => {};
 
   function go(): void {
     if (ses.phase !== "READY") return;
@@ -116,6 +148,7 @@ function startGame(): void {
     ses.mode = ses.mode === "manual" ? "assisted" : "manual";
     restart();
   });
+  DISCIPLINES.forEach((d, i) => kb.on(`Digit${i + 1}`, () => setDiscipline(d)));
   kb.on("Space", go);
   touch.onRestart = restart;
   touch.onTap = () => {
@@ -140,7 +173,8 @@ function startGame(): void {
     else if (act === "mode") {
       ses.mode = ses.mode === "manual" ? "assisted" : "manual";
       restart();
-    } else if (act === "ctl-tilt") setControl("tilt");
+    } else if (act.startsWith("disc-")) setDiscipline(act.slice(5) as DisciplineId);
+    else if (act === "ctl-tilt") setControl("tilt");
     else if (act === "ctl-touch") setControl("touch");
     else if (act.startsWith("sens-")) {
       gyro.sensitivity = act.slice(5) as Sensitivity;
@@ -150,7 +184,18 @@ function startGame(): void {
   });
 
   if (import.meta.env.DEV || params.has("debug")) {
-    void import("./game/debugPanel").then((m) => m.openDebugPanel(ses, restart));
+    void import("./game/debugPanel").then((m) => (onDiscipline = m.openDebugPanel(ses, restart, setDiscipline)));
+  }
+
+  // ?debug hook for npm run shots: the reference rider drives to s, then the picture freezes
+  let frozen = false;
+  if (params.has("debug")) {
+    (window as unknown as { sjezdSeek: (s: number) => void }).sjezdSeek = (s) => {
+      restart();
+      ses.start();
+      while (ses.phase === "RUN" && ses.cur.s < s) ses.step(ses.run.bot());
+      frozen = true;
+    };
   }
 
   let fpsAcc = 0, fpsN = 0;
@@ -163,7 +208,7 @@ function startGame(): void {
       fpsAcc = 0;
       fpsN = 0;
     }
-    if (!paused) {
+    if (!paused && !frozen) {
       acc += dt;
       let n = 0;
       while (acc >= DT && n < 8) {
@@ -177,10 +222,15 @@ function startGame(): void {
     }
     const alpha = Math.min(1, acc / DT);
     const pose = lerpPose(ses.prev, ses.cur, alpha);
-    rig.update(ses.frame, pose);
+    const d = ses.discipline;
+    if (isSled(d)) rig.updateSled(ses.frame, pose, d);
+    else rig.update(ses.frame, pose);
     const gp = lerpPose(ses.ghostPrev, ses.ghostCur, alpha);
-    ghost.position = worldAt(ses.frame, gp.s, gp.u, gp.y + 0.85);
-    ghost.rotation.y = -ses.frame.sample(gp.s).psi + gp.psi;
+    const size = GHOST_SIZE[d];
+    const gs = surfaceOf(ses.frame, gp, isSled(d));
+    ghost.scaling.set(size[0], size[1], size[2]);
+    ghost.position = gs.pos.add(gs.up.scale(size[1] / 2));
+    Quaternion.FromLookDirectionLHToRef(gs.b.f, gs.up, ghost.rotationQuaternion!);
     // fade the ghost out when it is close to the eye, so it never blocks the view
     const dist = Vector3.Distance(ghost.position, rig.cam.position);
     ghostMat.alpha = 0.35 * Math.max(0, Math.min(1, (dist - 2) / 6));

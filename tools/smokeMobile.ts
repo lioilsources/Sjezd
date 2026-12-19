@@ -14,7 +14,11 @@ await page.screenshot({ path: "run/mobile-0-ready.png" });
 await page.locator('button[data-act="ctl-touch"]').tap();
 await page.waitForTimeout(400);
 await page.screenshot({ path: "run/mobile-1-touch.png" });
-await page.touchscreen.tap(600, 250);
+await page.locator('button[data-act="disc-skeleton"]').tap();
+await page.waitForFunction(`document.querySelector('button.on[data-act="disc-skeleton"]')`);
+await page.waitForTimeout(400);
+await page.screenshot({ path: "run/mobile-1-skeleton.png" });
+await page.touchscreen.tap(600, 350);
 await page.waitForTimeout(1500);
 // drag the stick from the left half via synthetic pointer events
 // a string keeps the bundler's helper names out of the page context

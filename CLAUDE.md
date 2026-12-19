@@ -12,7 +12,7 @@ npm test && npm run build && npm run golden
 ## Pravidla simulace (`src/sim`)
 
 - `src/sim` nesmí importovat nic mimo `src/sim` a `src/data`. Žádné `Math.random`, `Date.now`, DOM.
-- Stav simulace se mění jen ve funkci `step` (`stepSki`, od M1 i koryto). Jeden krok = `DT` (1/240 s).
+- Stav simulace se mění jen ve funkci `step` (`stepSki`, `stepSled`). Jeden krok = `DT` (1/240 s).
 - Pořadí operací ve `step` drž podle `plans/ref/sjezd_refsim.py` řádek po řádku.
   Přeskládání výrazů mění zaokrouhlení a rozbije zlaté hodnoty.
 - Změna fyziky: nejdřív v refsim, přegeneruj `plans/ref/sjezd_golden.json`
@@ -26,4 +26,5 @@ npm test && npm run build && npm run golden
 - Ladicí panel (`lil-gui`) se načítá líně jen v dev nebo s `?debug`.
 - Postup: `plans/progress.yaml` → `npm run progress` přegeneruje `PROGRESS.md`. Hotovo jen s důkazem.
 - Headless kontrola obrazu: `npm run smoke` (snímky do `run/`; `CHROME_PATH` pro jiný Chromium).
+- Snímky koryta z pevných míst trati: `npm run shots`. Mesh a fyzika koryta sdílí `troughProfile`.
 - Otevřené otázky a výchozí volby: plán kap. 20. Milníky a STOP body: kap. 17.

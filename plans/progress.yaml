@@ -7,6 +7,8 @@ notes:
   - "Fyzika sjezdu: plán a refsim se nerozcházejí. Refsim `assisted=True` vypíná i pád při tvrdém dopadu; v TS je to samostatný přepínač `softLanding` vedle `clampSkid` a `autoPrejump`."
   - "Odraz od sítě v Asistovaném režimu (kap. 9.3) v refsim není: přepínač `netBounce`, ve zlatých bězích vypnutý."
   - "Kap. 12 „jen na šířku, na výšku výzva otočit“: místo výzvy se na výšku hra otočí sama (Ol1n 19. 12.: výchozí pohled na výšku je chyba). Telefon se drží otočený doleva (horní hrana vlevo)."
+  - "Výběr disciplíny je kromě ladicího panelu i na úvodní obrazovce, aby šel M1 zkusit na telefonu."
+  - "Stabilizace (kap. 8.2) je v jádře už v M1; v refsim není a zlaté běhy ji nepoužívají."
   - "FOV z kap. 11 (78° / 14°) je brané jako vodorovné (`FOVMODE_HORIZONTAL_FIXED`), aby nezáviselo na poměru stran."
   - "M0 startuje startem bota (4,88 m/s) po mezerníku; startovní sekvence s odpichy přijde v M3."
   - "Na přání Ol1na (2026-12-18, „z klávesnic se ovládání ladit ještě nedá“) je vstupní část M2 (gyro, dotyk) předřazená před M1, aby šel M0 posoudit na telefonu. Zbytek pořadí platí."
@@ -41,7 +43,20 @@ items:
      started: 2026-12-18T11:25, done: 2026-12-18T11:25, evidence: "https://lioilsources.github.io/Sjezd/"}
 
   # ---------- další milníky (rozpad na položky při zahájení)
-  - {id: M1-1, milestone: M1, name: "šedé koryto: profil, fyzika v korytě, 3 disciplíny, boti, 12 zlatých běhů, plot", size: L, status: todo}
+  - {id: M1-1, milestone: M1, name: "profil koryta, fyzika v korytě, tři sady parametrů, boti, start bota", size: L, status: hotovo,
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "npm run golden: 18/18 v toleranci"}
+  - {id: M1-2, milestone: M1, name: "šedý mesh koryta, pruhy po 5 m, žebra stříšky, hrubý terén", size: M, status: hotovo,
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "npm run shots"}
+  - {id: M1-3, milestone: M1, name: "kamery bobu, skeletonu a saní", size: S, status: hotovo,
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "npm run shots"}
+  - {id: M1-4, milestone: M1, name: "výběr disciplíny (menu, klávesy 1–4, ladicí panel), parametry kap. 8.3 v panelu", size: S, status: hotovo,
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "npm run shots, npm run smoke:mobile"}
+  - {id: M1-5, milestone: M1, name: "npm run plot: půdorys obou tratí do SVG", size: S, status: hotovo,
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "run/plot-*.svg"}
+  - {id: M1-A1, milestone: M1, name: "jezdec na stěně nevisí ani není zabořený", size: S, status: hotovo,
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "tests/trough.test.ts: odchylka od meshe pod 3 cm ve všech třech jízdách bota"}
+  - {id: M1-A2, milestone: M1, name: "STOP: Ol1n zkusí bob, skeleton a saně a potvrdí, že se řídí různě", size: S, status: "čeká na Ol1na",
+     started: 2026-12-19T10:35, done: 2026-12-19T10:59, evidence: "https://lioilsources.github.io/Sjezd/"}
   - {id: M2-1, milestone: M2, name: "gyro podle kap. 10.1: vektor tíže, orientace obrazovky, filtr, povolení na iOS, kalibrace, citlivost", size: M, status: hotovo,
      started: 2026-12-18T11:30, done: 2026-12-18T11:50, evidence: "npm test (tests/gyro.test.ts: znaménka v obou polohách na šířku)"}
   - {id: M2-2, milestone: M2, name: "dotyková páčka, akce, dvěma prsty 2× = restart", size: S, status: hotovo,

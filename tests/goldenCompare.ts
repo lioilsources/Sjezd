@@ -1,7 +1,7 @@
 // Golden comparison with the tolerances of plan ch. 16.1.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { runSkiScenario, SKI_SCENARIOS } from "../src/sim/scenarios";
+import { ALL_SCENARIOS } from "../src/sim/scenarios";
 import type { CrashKind, RunResult } from "../src/sim/types";
 
 interface GoldenJump { s: number; length: number; air: number; v_imp: number; pre: number }
@@ -14,9 +14,13 @@ interface GoldenRun {
   gmax: number;
   missed?: number;
   jumps?: GoldenJump[];
+  hits?: number;
+  lip_hits?: number;
+  beta_max?: number;
+  v_clock?: number;
 }
 
-export const TOL = { time: 0.02, split: 0.02, kmh: 0.3, g: 0.03, jump: 0.5, crashS: 5 };
+export const TOL = { time: 0.02, split: 0.02, kmh: 0.3, g: 0.03, jump: 0.5, crashS: 5, beta: 0.5 };
 
 export function loadGolden(): Record<string, GoldenRun> {
   const path = fileURLToPath(new URL("../plans/ref/sjezd_golden.json", import.meta.url));
@@ -55,6 +59,10 @@ export function compare(g: GoldenRun, r: RunResult): string[] {
   near("vmax", r.vmax, g.vmax, TOL.kmh);
   near("gmax", r.gmax, g.gmax, TOL.g);
   if (g.missed !== undefined && g.missed !== r.missed) e.push(`missed: ts ${r.missed} vs ref ${g.missed}`);
+  if (g.hits !== undefined && g.hits !== r.hits) e.push(`hits: ts ${r.hits} vs ref ${g.hits}`);
+  if (g.lip_hits !== undefined && g.lip_hits !== r.lipHits) e.push(`lip hits: ts ${r.lipHits} vs ref ${g.lip_hits}`);
+  if (g.beta_max !== undefined) near("beta max", r.betaMax ?? NaN, g.beta_max, TOL.beta);
+  if (g.v_clock !== undefined) near("v clock", r.vClock ?? NaN, g.v_clock, TOL.kmh);
   if (g.jumps) {
     if (g.jumps.length !== r.jumps.length) e.push(`jumps: ts ${r.jumps.length} vs ref ${g.jumps.length}`);
     else g.jumps.forEach((j, i) => near(`jump ${i + 1} length`, r.jumps[i].length, j.length, TOL.jump));
@@ -65,13 +73,17 @@ export function compare(g: GoldenRun, r: RunResult): string[] {
 export function summary(r: RunResult): string {
   const c = r.crash ? ` crash ${r.crash.kind} s=${r.crash.s.toFixed(0)}` : "";
   const j = r.jumps.length ? ` jumps ${r.jumps.map((x) => x.length.toFixed(1)).join("/")} m` : "";
-  return `${r.finished ? r.time.toFixed(3) + " s" : "DNF"} vmax ${r.vmax.toFixed(1)} G ${r.gmax.toFixed(2)}${j}${c}`;
+  const h = r.hits ? ` hits ${r.hits}` : "";
+  return `${r.finished ? r.time.toFixed(3) + " s" : "DNF"} vmax ${r.vmax.toFixed(1)} G ${r.gmax.toFixed(2)}${j}${h}${c}`;
 }
 
-export function compareAll(prefix = "sjezd") {
+/** All golden runs; the key set must match the golden file exactly. */
+export function compareAll() {
   const golden = loadGolden();
-  return SKI_SCENARIOS.filter((sc) => sc.name.startsWith(prefix)).map((sc) => {
-    const { result } = runSkiScenario(sc);
+  const missing = Object.keys(golden).filter((k) => !ALL_SCENARIOS.some((sc) => sc.name === k));
+  if (missing.length) throw new Error(`golden runs without a TS scenario: ${missing.join(", ")}`);
+  return ALL_SCENARIOS.map((sc) => {
+    const { result } = sc.run();
     return { name: sc.name, errors: compare(golden[sc.name], result), summary: summary(result), result };
   });
 }

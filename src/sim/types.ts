@@ -52,5 +52,11 @@ export interface RunResult {
   gmax: number;
   missed: number;
   jumps: Jump[];
+  /** Wall touches (trough only). */
+  hits?: number;
+  lipHits?: number;
+  /** Highest wall angle [deg] and speed at the clock start [km/h] (trough only). */
+  betaMax?: number;
+  vClock?: number;
   steps: number;
 }
