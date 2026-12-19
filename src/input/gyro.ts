@@ -1,6 +1,8 @@
 // Tilt control (plan ch. 10.1): gravity vector in device coords -> screen coords -> roll / pitch.
 // Angles beta/gamma are never used directly, they break in landscape.
 
+import { forcedLandscape } from "./stage";
+
 const D2R = Math.PI / 180;
 
 export type Sensitivity = "low" | "mid" | "high";
@@ -14,7 +16,8 @@ interface OrientationCtor {
   requestPermission?: () => Promise<"granted" | "denied">;
 }
 
-function screenAngle(): number {
+export function screenAngle(): number {
+  if (forcedLandscape()) return 90;
   const a = screen.orientation?.angle ?? (window as unknown as { orientation?: number }).orientation ?? 0;
   return ((a % 360) + 360) % 360;
 }

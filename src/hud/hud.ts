@@ -65,7 +65,6 @@ export class Hud {
     this.pauseBtn.dataset.act = "pause";
     this.pauseBtn.textContent = "II";
     this.overlay = el("div", "overlay", parent);
-    el("div", "rotate", parent).textContent = t("rotate");
   }
 
   /** cx, cy: the input sample fed to the simulation. */

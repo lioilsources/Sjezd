@@ -20,7 +20,7 @@ Hrát: https://lioilsources.github.io/Sjezd/ · ladicí panel: `?debug` · jazyk
 
 ## Ovládání na telefonu
 
-Jen na šířku. Výchozí je ovládání náklonem (na iPhonu ťukni na „Ovládání náklonem“ kvůli povolení).
+Jen na šířku. S zamčeným otáčením se hra na výšku otočí sama: drž telefon otočený doleva (horní hranou vlevo). Výchozí je ovládání náklonem (na iPhonu ťukni na „Ovládání náklonem“ kvůli povolení).
 Před jízdou drž telefon, jak ti sedí, a ťukni: to je kalibrace. Náklon do stran = oblouk, horní okraj od sebe = vajíčko,
 k sobě = záklon. Ťuknutí kamkoli = předskok. Dotyk: levý palec páčka, pravý palec předskok. Dvěma prsty 2× = znovu.
 Kontrola znamének náklonu: `?gyrotest`.

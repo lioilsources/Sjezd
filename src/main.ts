@@ -18,9 +18,11 @@ import { Touch } from "./input/touch";
 import { buildPiste } from "./render/pisteMesh";
 import { worldAt } from "./render/world";
 import { DT } from "./sim/const";
+import { initStage, tryLandscapeLock } from "./input/stage";
 
 const params = new URLSearchParams(location.search);
 if (params.has("gyrotest")) {
+  initStage(document.getElementById("stage") as HTMLElement);
   void import("./input/gyroTest").then((m) => m.runGyroTest(document.getElementById("ui") as HTMLElement));
 } else {
   startGame();
@@ -118,6 +120,7 @@ function startGame(): void {
   touch.onRestart = restart;
   touch.onTap = () => {
     // a short delay keeps the tap that closed a result screen from starting the next run
+    if (touchUi) tryLandscapeLock();
     if (ses.phase === "READY" && !paused && performance.now() - readyAt > 250) {
       if (com.mode === "tilt" && !gyro.live) return;
       go();
@@ -190,5 +193,5 @@ function startGame(): void {
     scene.render();
   });
 
-  window.addEventListener("resize", () => engine.resize());
+  initStage(document.getElementById("stage") as HTMLElement, () => engine.resize());
 }

@@ -27,5 +27,24 @@ await page.evaluate(`(() => {
 await page.waitForTimeout(800);
 await page.screenshot({ path: "run/mobile-2-stick.png" });
 console.log("hud:", await page.locator(".hud-info").textContent());
+// portrait phone (rotation lock): the stage must be rotated to landscape
+const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const pp = await pctx.newPage();
+pp.on("pageerror", (e) => errors.push(String(e)));
+await pp.goto(url);
+await pp.waitForTimeout(1500);
+console.log("portrait stage:", await pp.evaluate(`(() => { const s = document.getElementById("stage"); const c = document.getElementById("c"); return s.className + " canvas " + c.width + "x" + c.height; })()`));
+await pp.locator('button[data-act="ctl-touch"]').tap();
+await pp.waitForTimeout(300);
+// the stage is rotated clockwise: its left half is the top of the portrait screen -> stick
+await pp.evaluate(`(() => {
+  const ev = (type, x, y) =>
+    window.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: "touch", clientX: x, clientY: y, bubbles: true }));
+  ev("pointerdown", 200, 150);
+  ev("pointermove", 150, 150);
+})()`);
+await pp.waitForTimeout(300);
+console.log("portrait stick:", await pp.evaluate(`(() => { const k = document.querySelector(".stick-base"); return k ? getComputedStyle(k).display + " " + k.style.left + "," + k.style.top : "none"; })()`));
+await pp.screenshot({ path: "run/mobile-3-portrait.png" });
 console.log("errors:", errors.length ? errors.join("\n") : "none");
 await browser.close();
