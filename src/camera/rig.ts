@@ -1,12 +1,13 @@
-// First-person camera for the skier (plan ch. 11, M0: no shake).
+// First-person camera for all four disciplines (plan ch. 11, no shake yet).
 import { Camera } from "@babylonjs/core/Cameras/camera";
 import { UniversalCamera } from "@babylonjs/core/Cameras/universalCamera";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Scene } from "@babylonjs/core/scene";
-import type { Pose } from "../game/session";
+import type { SledId } from "../data/disciplines";
+import type { Pose } from "../game/run";
 import { lerp } from "../sim/math";
 import type { TrackFrame } from "../sim/track/frame";
-import { basisAt, worldAt } from "../render/world";
+import { basisAt, surfaceOf, worldAt } from "../render/world";
 
 export interface SkiCamProfile {
   eyeUp: number;
@@ -19,6 +20,25 @@ export interface SkiCamProfile {
 }
 
 export const SKI_CAM: SkiCamProfile = { eyeUp: 1.55, eyeTuck: 1.05, roll: 0.6, fov0: 78, fov1: 14, shiftCx: 0.1, tuckPitchDeg: 6 };
+
+export interface SledCamProfile {
+  /** Eye height along the surface normal, normal and aero posture [m]. */
+  eye: number;
+  eyeAero: number;
+  /** Share of the wall angle that rolls the horizon. */
+  roll: number;
+  fov0: number;
+  fov1: number;
+  /** View pitch in the aero posture [deg], + = up. */
+  aeroPitchDeg: number;
+}
+
+export const SLED_CAM: Readonly<Record<SledId, SledCamProfile>> = {
+  bob: { eye: 0.62, eyeAero: 0.56, roll: 0.85, fov0: 80, fov1: 12, aeroPitchDeg: 0 },
+  skeleton: { eye: 0.16, eyeAero: 0.11, roll: 0.9, fov0: 85, fov1: 15, aeroPitchDeg: -6 },
+  sane: { eye: 0.28, eyeAero: 0.28, roll: 0.9, fov0: 82, fov1: 14, aeroPitchDeg: 14 },
+};
+const SLED_SHIFT_CX = 0.04;
 
 export class CameraRig {
   readonly cam: UniversalCamera;
@@ -38,7 +58,7 @@ export class CameraRig {
     const b12 = basisAt(frame, Math.min(p.s + 12, frame.length - 1));
     const right = b0.r;
     const eyeH = lerp(prof.eyeUp, prof.eyeTuck, p.post);
-    const eye = worldAt(frame, p.s, p.u, p.y + eyeH).add(right.scale(prof.shiftCx * p.cx));
+    const eye = worldAt(frame, p.s, p.lat, p.y + eyeH).add(right.scale(prof.shiftCx * p.cx));
     // velocity direction: heading psi relative to the axis (+ right)
     let vdir = b0.f.scale(Math.cos(p.psi)).add(right.scale(Math.sin(p.psi)));
     if (p.air) {
@@ -57,5 +77,24 @@ export class CameraRig {
     this.cam.setTarget(eye.add(d));
     const fovDeg = prof.fov0 + prof.fov1 * (p.v / 45) ** 2;
     this.cam.fov = (fovDeg * Math.PI) / 180;
+  }
+
+  updateSled(frame: TrackFrame, p: Pose, id: SledId): void {
+    const prof = SLED_CAM[id];
+    const { pos, up, b } = surfaceOf(frame, p, true);
+    const eye = pos.add(up.scale(lerp(prof.eye, prof.eyeAero, p.post)));
+    // direction to the right along the ice surface
+    const side = b.r.scale(Math.cos(p.beta)).addInPlace(b.n.scale(Math.sin(p.beta)));
+    eye.addInPlace(side.scale(SLED_SHIFT_CX * p.cx));
+    const vdir = b.f.scale(Math.cos(p.psi)).addInPlace(side.scale(Math.sin(p.psi)));
+    const ahead = basisAt(frame, Math.min(p.s + 12, frame.length - 1)).f;
+    const dir = ahead.scale(0.7).addInPlace(vdir.scale(0.3)).normalize();
+    const roll = prof.roll * p.beta * (this.calm ? 0.5 : 1);
+    const camUp = b.n.scale(Math.cos(roll)).subtractInPlace(b.r.scale(Math.sin(roll)));
+    const d = dir.add(camUp.scale(Math.tan(((prof.aeroPitchDeg * Math.PI) / 180) * p.post))).normalize();
+    this.cam.upVector = camUp;
+    this.cam.position.copyFrom(eye);
+    this.cam.setTarget(eye.add(d));
+    this.cam.fov = ((prof.fov0 + prof.fov1 * (p.v / 45) ** 2) * Math.PI) / 180;
   }
 }

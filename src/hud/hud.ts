@@ -1,5 +1,7 @@
-// Debug HUD (M0): time, speed, G, centre-of-mass dot, skid flag, jump length, gates.
+// Debug HUD: time, speed, G, centre-of-mass dot, flags, jumps and gates (piste), wall touches (trough).
 import { t, type Key } from "../i18n";
+import { DISCIPLINES } from "../data/disciplines";
+import { isSled } from "../game/run";
 import type { Session } from "../game/session";
 import type { Sensitivity } from "../input/gyro";
 
@@ -70,36 +72,46 @@ export class Hud {
   /** cx, cy: the input sample fed to the simulation. */
   update(ses: Session, cx: number, cy: number, ui: UiContext, stick: { ox: number; oy: number; x: number; y: number } | null): void {
     const calm = ui.calm;
-    const st = ses.sim.st;
+    const st = ses.run.live();
     const p = ses.cur;
-    this.time.textContent = fmtTime(st.t);
+    const sled = isSled(ses.discipline);
+    const digits = ses.discipline === "sane" ? 3 : 2;
+    this.time.textContent = fmtTime(st.time, digits);
     this.speed.innerHTML = `${(p.v * 3.6).toFixed(0)} <small>${t("hud.speed")}</small>`;
-    const passed = st.gatePassed.filter(Boolean).length;
-    const jump = st.lastJump ? ` · ${t("hud.jump")} ${st.lastJump.length.toFixed(1)} m` : "";
     const mode = ses.mode === "assisted" ? t("mode.assisted") : t("mode.manual");
-    this.info.textContent = `${t("hud.g")} ${st.gLoad.toFixed(2)} · ${t("hud.gates")} ${passed}/${ses.gates.length}` +
-      (st.missed ? ` (${st.missed} ${t("hud.missed")})` : "") + jump + ` · ${mode}` +
-      (calm ? ` · ${t("hud.calm")}` : "") + ` · ${this.fps.toFixed(0)} ${t("hud.fps")}`;
+    const parts = [`${t("hud.g")} ${st.gLoad.toFixed(2)}`];
+    if (sled) parts.push(`${t("hud.hits")} ${st.hits}`);
+    else {
+      parts.push(`${t("hud.gates")} ${st.gatesPassed}/${ses.gates.length}` + (st.missed ? ` (${st.missed} ${t("hud.missed")})` : ""));
+      if (st.lastJump !== null) parts.push(`${t("hud.jump")} ${st.lastJump.toFixed(1)} m`);
+    }
+    parts.push(mode);
+    if (calm) parts.push(t("hud.calm"));
+    parts.push(`${this.fps.toFixed(0)} ${t("hud.fps")}`);
+    this.info.textContent = parts.join(" · ");
     const flags: string[] = [];
-    if (st.skid > 0) flags.push(t("hud.skid"));
+    if (st.skid) flags.push(t("hud.skid"));
     if (st.air) flags.push(t("hud.air"));
+    if (st.pushing && ses.phase === "RUN") flags.push(t("hud.push"));
+    if (st.hitNow) flags.push(t("hud.hit"));
+    if (st.stab) flags.push(t("hud.stab"));
     this.flags.textContent = flags.join(" ");
     const R = 32;
     this.dot.style.left = `${R + cx * (R - 6) - 6}px`;
     this.dot.style.top = `${R - cy * (R - 6) - 6}px`;
-    this.dot.classList.toggle("hot", st.skid > 0 || Math.abs(cx) > 0.8);
-    const sFin = ses.sim.sFin;
+    this.dot.classList.toggle("hot", st.skid || st.hitNow || Math.abs(cx) > 0.8);
+    const sFin = ses.run.sFin;
     this.progress.style.width = `${Math.min(100, (p.s / sFin) * 100).toFixed(1)}%`;
     // split vs ghost
     if (st.splits.length > this.shownSplits) {
       const i = st.splits.length - 1;
-      const g = ses.ghost.st.splits[i];
+      const g = ses.ghost.live().splits[i];
       if (g !== undefined) {
         const d = st.splits[i] - g;
-        this.splitEl.textContent = `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}`;
+        this.splitEl.textContent = `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(digits)}`;
         this.splitEl.className = `hud-split ${d <= 0 ? "green" : "red"}`;
       } else {
-        this.splitEl.textContent = fmtTime(st.splits[i]);
+        this.splitEl.textContent = fmtTime(st.splits[i], digits);
         this.splitEl.className = "hud-split";
       }
       this.shownSplits = st.splits.length;
@@ -126,38 +138,43 @@ export class Hud {
   private lastOverlay = "";
   private overlayFor(ses: Session, ui: UiContext): void {
     let html = "";
-    const st = ses.sim.st;
+    const sled = isSled(ses.discipline);
+    const ctlKey = !sled ? "ski" : ses.discipline === "bob" ? "bob" : ses.discipline === "sane" ? "luge" : "skeleton";
+    const digits = ses.discipline === "sane" ? 3 : 2;
     const again = ui.touchUi ? `<p>${btn("again", t("btn.again"), "big")}</p>` : `<p class="dim">${t("result.again")}</p>`;
     if (ui.paused) {
       html = `<h2>${t("pause")}</h2><p>${btn("resume", t("btn.resume"), "big")} ${ui.control === "tilt" ? btn("recal", t("btn.recal")) : ""} ${btn("again", t("btn.again"))}</p>`;
     } else if (ses.phase === "READY") {
       const mode = ses.mode === "assisted" ? t("mode.assisted") : t("mode.manual");
-      html = `<h1>${t("title")}</h1>`;
+      html = `<h1>${t("title")}</h1><p>${DISCIPLINES.map((d) => btn(`disc-${d}`, t(`disc.${d}` as Key), ses.discipline === d ? "on" : "")).join("")}</p>`;
       if (ui.touchUi) {
         const sens = (["low", "mid", "high"] as const).map((s) => btn(`sens-${s}`, t(`sens.${s}` as Key), ui.sensitivity === s ? "on" : "")).join("");
         html += `<p>${btn("ctl-tilt", t("ctl.tilt"), ui.control === "tilt" ? "on" : "")}${btn("ctl-touch", t("ctl.touch"), ui.control === "touch" ? "on" : "")}` +
           ` ${btn("mode", `${t("btn.mode")}: ${mode}`)}</p>`;
         if (ui.control === "tilt") {
           html += `<p class="dim">${t("sens.label")}: ${sens}</p>`;
-          html += `<h2>${ui.tiltLive ? t("ready.tap") : t("ctl.noSensor")}</h2><p class="dim">${t("ready.tiltControls")}</p>`;
+          html += `<h2>${ui.tiltLive ? t("ready.tap") : t("ctl.noSensor")}</h2><p class="dim">${t(`ready.tiltControls.${ctlKey}` as Key)}</p>`;
         } else {
           if (ui.tiltDenied) html += `<p class="dim">${t("ctl.denied")}</p>`;
-          html += `<h2>${t("ready.touchTap")}</h2><p class="dim">${t("ready.touchControls")}</p>`;
+          html += `<h2>${t("ready.touchTap")}</h2><p class="dim">${t(`ready.touchControls.${ctlKey}` as Key)}</p>`;
         }
       } else {
-        html += `<p>${t("ready.hint")}</p><p class="dim">${t("ready.controls")}</p><p class="dim">${mode}</p>`;
+        html += `<p>${t("ready.hint")}</p><p class="dim">${t(`ready.controls.${ctlKey}` as Key)}</p><p class="dim">${mode}</p>`;
       }
     } else if (ses.phase === "FINISH") {
-      const g = ses.ghost.st;
-      const vs = g.finished ? ` <small>(${st.timeExact - g.timeExact >= 0 ? "+" : "−"}${Math.abs(st.timeExact - g.timeExact).toFixed(2)} ${t("result.vsGhost")})</small>` : "";
-      html = `<h2>${t("result.finish")}: ${fmtTime(st.timeExact)}${vs}</h2>` +
-        `<p>${t("result.splits")}: ${st.splits.map((x) => fmtTime(x)).join(" / ")}</p>` +
-        `<p>${t("result.vmax")}: ${(st.vmax * 3.6).toFixed(1)} km/h · ${t("result.gmax")}: ${st.gmax.toFixed(2)}</p>` +
-        (st.jumps.length ? `<p>${t("result.jumps")}: ${st.jumps.map((j) => j.length.toFixed(1) + " m").join(", ")}</p>` : "") +
-        (st.missed ? `<p>${t("hud.gates")}: ${st.missed} ${t("hud.missed")}</p>` : "") + again;
+      const r = ses.run.result();
+      const g = ses.ghost.result();
+      const d = r.timeExact - g.timeExact;
+      const vs = g.finished ? ` <small>(${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(digits)} ${t("result.vsGhost")})</small>` : "";
+      html = `<h2>${t("result.finish")}: ${fmtTime(r.timeExact, digits)}${vs}</h2>` +
+        `<p>${t("result.splits")}: ${r.splits.map((x) => fmtTime(x, digits)).join(" / ")}</p>` +
+        `<p>${t("result.vmax")}: ${r.vmax.toFixed(1)} km/h · ${t("result.gmax")}: ${r.gmax.toFixed(2)}</p>` +
+        (r.jumps.length ? `<p>${t("result.jumps")}: ${r.jumps.map((j) => j.length.toFixed(1) + " m").join(", ")}</p>` : "") +
+        (r.missed ? `<p>${t("hud.gates")}: ${r.missed} ${t("hud.missed")}</p>` : "") +
+        (sled ? `<p>${t("hud.hits")}: ${r.hits ?? 0}</p>` : "") + again;
     } else if (ses.phase === "CRASH") {
-      const c = st.crash;
-      const why = c ? (c.kind === "net" ? t("crash.net") : t("crash.landing")) + ` ${t("crash.at")} ${c.s.toFixed(0)} m` : "";
+      const c = ses.run.result().crash;
+      const why = c ? `${t(`crash.${c.kind}` as Key)} ${t("crash.at")} ${c.s.toFixed(0)} m` : "";
       html = `<h2>${t("result.dnf")}</h2><p>${why}</p>${again}`;
     }
     if (html !== this.lastOverlay) {

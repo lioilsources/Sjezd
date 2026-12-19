@@ -1,5 +1,5 @@
-// Reference riders (plan ch. 16.2). Port of refsim ski_bot 1:1.
-import type { SkiParams } from "../data/disciplines";
+// Reference riders (plan ch. 16.2). Port of refsim ski_bot and sled_bot 1:1.
+import { TROUGH, type SkiParams, type SledParams } from "../data/disciplines";
 import { D2R, G } from "./const";
 import { clamp, lerp, sign } from "./math";
 import { skiHold } from "./ski";
@@ -59,4 +59,32 @@ export function skiBot(frame: TrackFrame, p: SkiParams, line: (s: number) => num
 
 export function botInput(o: SkiBotOut): InputFrame {
   return { cx: o.cx, cy: o.cy, buttons: { action: o.prejump, tapL: false, tapR: false } };
+}
+
+export interface SledBotView {
+  s: number;
+  u: number;
+  vs: number;
+  vu: number;
+}
+
+export type SledBot = (st: SledBotView) => { cx: number; cy: number };
+
+/** Aims at the equilibrium wall height `look` seconds ahead, PD on lateral position. */
+export function sledBot(frame: TrackFrame, p: SledParams, aero = true): SledBot {
+  return (st) => {
+    const { kp, kd, low, look } = p.bot;
+    const { s, vs: v } = st;
+    const sa = Math.min(s + v * look, frame.length - 1.0);
+    const kap = frame.kappa(sa);
+    const b = frame.bank(sa);
+    const rho = frame.prop("rho", sa, 0.0);
+    const out = sign(kap);
+    const aC = v * v * Math.abs(kap);
+    const betaEq = Math.min(Math.atan2(aC, G * Math.cos(frame.theta(sa))), 0.97 * Math.min(1.0, 2.0 * b) * TROUGH.beta_top);
+    const wT = b <= 0.0 ? 0.0 : TROUGH.u_f * Math.min(1.0, betaEq * 8) + rho * betaEq * low;
+    const uT = out * wT;
+    const cx = clamp(kp * (uT - st.u) - kd * st.vu, -1.0, 1.0);
+    return { cx, cy: aero ? p.aeroDir : 0.0 };
+  };
 }
