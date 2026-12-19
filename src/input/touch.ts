@@ -1,5 +1,8 @@
 // Touch source (plan ch. 10.2): left thumb floating stick (full deflection 70 px), right thumb action.
 // In tilt mode any touch is the action. Two-finger double tap = restart.
+// Coordinates are stage coordinates (see stage.ts, forced landscape).
+
+import { stageWidth, toStage } from "./stage";
 
 const FULL = 70;
 
@@ -41,11 +44,12 @@ export class Touch {
       }
       this.lastTwo = now;
     }
-    this.onTap(e.clientX, e.clientY);
-    if (this.layout === "stick" && e.clientX < window.innerWidth / 2 && this.stickId === null) {
+    const p = toStage(e.clientX, e.clientY);
+    this.onTap(p.x, p.y);
+    if (this.layout === "stick" && p.x < stageWidth() / 2 && this.stickId === null) {
       this.stickId = e.pointerId;
-      this.ox = e.clientX;
-      this.oy = e.clientY;
+      this.ox = p.x;
+      this.oy = p.y;
       this.stick = { ox: this.ox, oy: this.oy, x: this.ox, y: this.oy };
     } else {
       this.actionIds.add(e.pointerId);
@@ -54,7 +58,8 @@ export class Touch {
 
   private move(e: PointerEvent): void {
     if (e.pointerId !== this.stickId) return;
-    const dx = e.clientX - this.ox, dy = e.clientY - this.oy;
+    const p = toStage(e.clientX, e.clientY);
+    const dx = p.x - this.ox, dy = p.y - this.oy;
     this.cx = Math.max(-1, Math.min(1, dx / FULL));
     this.cy = Math.max(-1, Math.min(1, -dy / FULL));
     this.stick = { ox: this.ox, oy: this.oy, x: this.ox + this.cx * FULL, y: this.oy - this.cy * FULL };

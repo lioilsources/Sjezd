@@ -1,6 +1,6 @@
 // ?gyrotest: tilt debug page with the centre-of-mass dot and raw numbers (plan ch. 10.1).
 import { t } from "../i18n";
-import { Gyro, rollPitch } from "./gyro";
+import { Gyro, rollPitch, screenAngle } from "./gyro";
 
 export function runGyroTest(root: HTMLElement): void {
   const gyro = new Gyro();
@@ -22,7 +22,7 @@ export function runGyroTest(root: HTMLElement): void {
     const cx = gyro.cx(), cy = gyro.cy();
     dot.style.left = `${R + cx * (R - 10) - 10}px`;
     dot.style.top = `${R - cy * (R - 10) - 10}px`;
-    const angle = screen.orientation?.angle ?? 0;
+    const angle = screenAngle();
     const rp = rollPitch(raw.beta, raw.gamma, angle);
     const deg = (x: number) => ((x * 180) / Math.PI).toFixed(1).padStart(6);
     num.textContent =
