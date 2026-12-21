@@ -19,10 +19,25 @@ export class Com {
 
   constructor(readonly kb: Keyboard, readonly touch: Touch, readonly gyro: Gyro) {}
 
+  /** Start sequence in progress: touches are taps and the start button (plan ch. 10.1). */
+  private starting = false;
+
   setMode(m: ControlMode): void {
     this.mode = m;
-    this.touch.layout = m === "tilt" ? "tap" : "stick";
+    this.applyLayout();
     this.active = m === "tilt" ? "tilt" : "touch";
+  }
+
+  setStarting(on: boolean): void {
+    if (on === this.starting) return;
+    this.starting = on;
+    // fingers that pressed during the start must not keep steering or holding the action
+    if (!on) this.touch.release();
+    this.applyLayout();
+  }
+
+  private applyLayout(): void {
+    this.touch.layout = this.starting ? "start" : this.mode === "tilt" ? "tap" : "stick";
   }
 
   sample(dt: number): InputFrame {
@@ -45,7 +60,8 @@ export class Com {
       cy = this.gyro.cy();
     }
     const action = k.buttons.action || this.touch.action;
-    this.last = { cx: q8(cx), cy: q8(cy), buttons: { action, tapL: k.buttons.tapL, tapR: k.buttons.tapR } };
+    this.last = { cx: q8(cx), cy: q8(cy), buttons: { action, tapL: k.buttons.tapL || this.touch.tapL, tapR: k.buttons.tapR || this.touch.tapR } };
+    this.touch.consume();
     return this.last;
   }
 }

@@ -8,10 +8,18 @@ export interface Settings {
   sensitivity: Sensitivity;
   calm: boolean;
   discipline: DisciplineId;
+  mode: "manual" | "assisted";
+  sound: boolean;
+  /** Leaderboard nickname (Q10: default "Host-1234"). */
+  nick: string;
 }
 
 const KEY = "sjezd.settings";
-const DEFAULTS: Settings = { control: null, sensitivity: "mid", calm: false, discipline: "sjezd" };
+const DEFAULTS: Settings = { control: null, sensitivity: "mid", calm: false, discipline: "sjezd", mode: "assisted", sound: true, nick: "" };
+
+function guestNick(): string {
+  return `Host-${String(Math.floor(1000 + Math.random() * 9000))}`;
+}
 
 export function loadSettings(): Settings {
   try {
@@ -19,12 +27,14 @@ export function loadSettings(): Settings {
     if (raw) {
       const s: Settings = { ...DEFAULTS, ...JSON.parse(raw) };
       if (!DISCIPLINES.includes(s.discipline)) s.discipline = DEFAULTS.discipline;
+      if (s.mode !== "manual" && s.mode !== "assisted") s.mode = DEFAULTS.mode;
+      if (!s.nick) s.nick = guestNick();
       return s;
     }
   } catch {
     /* storage unavailable */
   }
-  return { ...DEFAULTS };
+  return { ...DEFAULTS, nick: guestNick() };
 }
 
 export function saveSettings(s: Settings): void {
