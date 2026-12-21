@@ -3,6 +3,8 @@ import type { InputFrame } from "../sim/types";
 
 export class Keyboard {
   private down = new Set<string>();
+  /** Keys pressed since the last sample: a press shorter than a frame still counts for one step. */
+  private latched = new Set<string>();
   private cx = 0;
   private handlers = new Map<string, () => void>();
   lastMoved = 0;
@@ -12,6 +14,7 @@ export class Keyboard {
       if (e.repeat) return;
       const k = e.code;
       this.down.add(k);
+      this.latched.add(k);
       this.lastMoved = performance.now();
       const h = this.handlers.get(k);
       if (h) {
@@ -29,7 +32,7 @@ export class Keyboard {
   }
 
   private held(...codes: string[]): boolean {
-    return codes.some((c) => this.down.has(c));
+    return codes.some((c) => this.down.has(c) || this.latched.has(c));
   }
 
   /** Sample once per simulation step of length dt. */
@@ -46,7 +49,9 @@ export class Keyboard {
     const up = this.held("ArrowUp", "KeyW");
     const dn = this.held("ArrowDown", "KeyS");
     const cy = (up ? 1 : 0) - (dn ? 1 : 0);
-    return { cx: this.cx, cy, buttons: { action: this.held("Space"), tapL: l, tapR: r } };
+    const out = { cx: this.cx, cy, buttons: { action: this.held("Space"), tapL: l, tapR: r } };
+    this.latched.clear();
+    return out;
   }
 
   reset(): void {

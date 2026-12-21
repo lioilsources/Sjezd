@@ -16,7 +16,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb3c8; fon
 .hud-com-dot.hot { background: #f44; }
 .hud-progress { position: absolute; left: 20%; right: 20%; top: 4px; height: 3px; background: rgba(255,255,255,.25); }
 .hud-progress-fill { height: 100%; background: #fff; width: 0; }
-.overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(20,30,45,.35); text-align: center; }
+.overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; overflow: hidden; padding: 8px; background: rgba(20,30,45,.35); text-align: center; }
 .overlay h1 { font-size: 56px; margin: 0 0 12px; letter-spacing: .05em; }
 .overlay h2 { font-size: 32px; margin: 0 0 12px; }
 .overlay p { margin: 4px 0; font-size: 18px; }
@@ -35,3 +35,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb3c8; fon
 .gt-ring::before { left: 99px; top: 0; bottom: 0; width: 2px; } .gt-ring::after { top: 99px; left: 0; right: 0; height: 2px; }
 .gt-dot { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #ffd24a; }
 .gt-num { font-size: 14px; text-align: left; display: inline-block; }
+.overlay.card { background: rgba(15,25,40,.55); }
+.overlay .tiles { display: flex; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; justify-content: center; }
+.overlay button.tile { display: flex; flex-direction: column; align-items: center; min-width: 150px; padding: 14px 18px; font-size: 20px; }
+.overlay button.tile small { font-size: 14px; opacity: .85; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.overlay .lbl { display: inline-block; min-width: 130px; text-align: right; margin-right: 8px; opacity: .85; }
+.overlay input.nick { pointer-events: auto; font: inherit; font-size: 16px; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.7); background: rgba(20,40,70,.55); color: #fff; width: 160px; }
+.overlay .pb { color: #ffd24a; font-weight: 700; font-size: 22px; }
+.hud-com.aero-back::before { top: 32px; border-radius: 0 0 32px 32px; }
+.countdown { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 800; display: none; pointer-events: none; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.start-ui { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); display: none; text-align: center; pointer-events: none; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.start-text { font-size: 28px; font-weight: 700; white-space: nowrap; }
+.start-ui.hot .start-text { color: #ffd24a; }
+.start-bar { width: 240px; height: 12px; margin: 10px auto 0; border-radius: 6px; border: 2px solid rgba(255,255,255,.8); background: rgba(0,0,0,.25); overflow: hidden; }
+.start-fill { height: 100%; width: 0; background: #6fd36f; }
+.start-btn { position: absolute; display: none; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid #fff; background: rgba(47,127,216,.55); color: #fff; font-weight: 800; font-size: 20px; pointer-events: none; }
+.fade { position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
+.fade.on { animation: crashfade .6s ease-out forwards; }
+@keyframes crashfade { 0% { opacity: 0; background: #fff; } 30% { opacity: .85; background: #fff; } 100% { opacity: .55; background: #1a2535; } }
+@media (max-height: 430px) {
+  .overlay h1 { font-size: 40px; margin-bottom: 4px; }
+  .overlay h2 { font-size: 24px; margin-bottom: 6px; }
+  .overlay p { font-size: 15px; margin: 2px 0; }
+  .overlay button.tile { min-width: 120px; padding: 10px 12px; font-size: 18px; }
+  .overlay button { padding: 6px 12px; margin: 3px; }
+  .countdown { font-size: 90px; }
+}

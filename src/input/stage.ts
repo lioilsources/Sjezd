@@ -18,6 +18,15 @@ export function stageWidth(): number {
   return forcedLandscape() ? window.innerHeight : window.innerWidth;
 }
 
+export function stageHeight(): number {
+  return forcedLandscape() ? window.innerWidth : window.innerHeight;
+}
+
+/** Start action button: bottom centre of the stage (plan ch. 10.1), centre and radius in stage px. */
+export function startButton(): { x: number; y: number; r: number } {
+  return { x: stageWidth() / 2, y: stageHeight() - 78, r: 58 };
+}
+
 /** Size and rotate #stage for the current orientation; calls fn after every change. */
 export function initStage(stage: HTMLElement, fn: () => void = () => {}): void {
   const apply = () => {
