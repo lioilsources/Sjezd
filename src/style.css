@@ -73,3 +73,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb3c8; fon
 #stage.portrait .overlay button.tile { min-width: 140px; padding: 12px 10px; font-size: 18px; }
 #stage.portrait .overlay .lbl { display: block; min-width: 0; text-align: center; margin: 6px 0 0; }
 #stage.portrait .countdown { top: 34%; }
+
+/* wall touch: a short blur of the screen edges (plan ch. 11), opacity set per frame */
+#edge-blur {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%);
+}

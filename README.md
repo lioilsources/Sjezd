@@ -50,7 +50,7 @@ npm test           # vitest: zlaté běhy, determinismus, TrackFrame
 npm run golden     # porovnání se zlatými hodnotami refsim
 npm run sim -- --discipline bob --scenario bot
 npm run plot       # půdorys tratí do run/*.svg
-npm run shots      # snímky koryta z headless prohlížeče do run/ (běžící preview na portu 5188)
+npm run shots      # 8 míst každé disciplíny do docs/shots/ (na šířku i na výšku), start bobu a výsledky do run/ (preview na portu 5188)
 npm run icons      # PNG ikony z public/icon.svg (zdroj ikony, i pro olin.now)
 npm run build
 ```

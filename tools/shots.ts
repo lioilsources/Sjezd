@@ -1,25 +1,32 @@
-// npm run shots -- [url]: every trough discipline frozen at fixed places, plus a bob start from the menu.
-// Screenshots go to run/.
+// npm run shots -- [url]: 8 fixed places on the track for every discipline into docs/shots/ (plan ch. 17, M4),
+// for comparison with the reference pictures; plus a bob start from the menu and a result card into run/.
 import { chromium } from "playwright";
+import { mkdirSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:5188/";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const errors: string[] = [];
-const PLACES: Record<string, number[]> = { bob: [60, 160, 290, 660], skeleton: [290, 660], sane: [290, 660] };
-for (const [d, places] of Object.entries(PLACES)) {
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-  page.on("pageerror", (e) => errors.push(`${d}: ${e}`));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(`${d}: ${m.text()}`); });
-  await page.goto(`${base}?debug&lang=cs&d=${d}`);
-  await page.waitForFunction("window.sjezdSeek");
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `run/shot-${d}-ready.png` });
-  for (const s of places) {
-    await page.evaluate(`window.sjezdSeek(${s})`);
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `run/shot-${d}-${s}.png` });
+/** Share of the timed track for the 8 places. */
+const PLACES = [0.04, 0.16, 0.28, 0.4, 0.52, 0.64, 0.78, 0.92];
+const VIEWS = { landscape: { width: 960, height: 540 }, portrait: { width: 390, height: 844 } };
+mkdirSync("docs/shots", { recursive: true });
+for (const d of ["sjezd", "bob", "skeleton", "sane"]) {
+  for (const [view, viewport] of Object.entries(VIEWS)) {
+    const page = await browser.newPage({ viewport });
+    page.on("pageerror", (e) => errors.push(`${d}: ${e}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`${d}: ${m.text()}`); });
+    await page.goto(`${base}?debug&lang=cs&d=${d}`);
+    await page.waitForFunction("window.sjezdSeek && window.sjezdLength");
+    await page.addStyleTag({ content: ".lil-gui{display:none!important}" });
+    const len = (await page.evaluate("window.sjezdLength()")) as number;
+    for (const [i, f] of PLACES.entries()) {
+      await page.evaluate(`window.sjezdSeek(${Math.round(f * len)})`);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `docs/shots/${d}-${view}-${i + 1}.jpg`, type: "jpeg", quality: 78 });
+    }
+    await page.close();
   }
-  await page.close();
+  console.log(d, "8 places x 2 views");
 }
 // pick bobsleigh from the menu, push off with alternating keys, jump in, ride
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
