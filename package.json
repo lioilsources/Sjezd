@@ -14,7 +14,8 @@
     "plot": "tsx tools/plot.ts",
     "progress": "tsx tools/progress.ts",
     "smoke": "tsx tools/smoke.ts",
-    "smoke:mobile": "tsx tools/smokeMobile.ts"
+    "smoke:mobile": "tsx tools/smokeMobile.ts",
+    "icons": "tsx tools/icons.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0"
