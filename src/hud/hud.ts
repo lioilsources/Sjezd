@@ -17,6 +17,8 @@ export interface UiContext {
   control: "tilt" | "touch";
   tiltLive: boolean;
   tiltDenied: boolean;
+  /** iOS: tilt waits for a tap that grants the motion permission. */
+  tiltAsk: boolean;
   sensitivity: Sensitivity;
   paused: boolean;
   calm: boolean;
@@ -279,7 +281,7 @@ export class Hud {
     let h = `<h2>${t(`disc.${d}` as Key)} · ${mode}</h2>`;
     if (r) h += `<p class="dim">${t("menu.pb")} ${fmtMs(r.timeMs, d)}</p>`;
     if (ui.touchUi && ui.control === "tilt") {
-      h += `<h2>${ui.tiltLive ? t("ready.tap") : t("ctl.noSensor")}</h2><p class="dim">${t(`ready.tiltControls.${ck}` as Key)}</p>`;
+      h += `<h2>${ui.tiltLive ? t("ready.tap") : ui.tiltAsk ? t("ctl.allow") : t("ctl.noSensor")}</h2><p class="dim">${t(`ready.tiltControls.${ck}` as Key)}</p>`;
     } else if (ui.touchUi) {
       h += `<h2>${t("ready.touchTap")}</h2><p class="dim">${t(`ready.touchControls.${ck}` as Key)}</p>`;
     } else {

@@ -181,6 +181,20 @@ function startGame(): void {
     }
   }
 
+  // iOS grants motion data only from a gesture that ends (touchend, click), not from pointerdown;
+  // a refusal falls back to touch control
+  let asking = false;
+  const askTilt = (): void => {
+    if (asking || com.mode !== "tilt" || !gyro.needsPermission() || gyro.enabled || gyro.denied) return;
+    asking = true;
+    void gyro.enable().then((ok) => {
+      asking = false;
+      if (!ok) com.setMode("touch");
+    });
+  };
+  window.addEventListener("touchend", askTilt);
+  window.addEventListener("click", askTilt);
+
   // any first gesture unlocks WebAudio (iOS)
   window.addEventListener("pointerdown", unlockAudio);
   window.addEventListener("keydown", unlockAudio);
@@ -321,7 +335,7 @@ function startGame(): void {
     ghostMat.alpha = 0.35 * Math.max(0, Math.min(1, (dist - 2) / 6));
     ghost.isVisible = ses.ghost.moving() && ses.phase !== "MENU" && ses.phase !== "READY" && ghostMat.alpha > 0.01;
     const ctx: UiContext = {
-      touchUi, control: com.mode, tiltLive: gyro.live, tiltDenied: gyro.denied,
+      touchUi, control: com.mode, tiltLive: gyro.live, tiltDenied: gyro.denied, tiltAsk: gyro.needsPermission() && !gyro.enabled,
       sensitivity: gyro.sensitivity, paused, calm: rig.calm, screen, sound: settings.sound, nick: settings.nick,
       records, lastPb, note,
     };
