@@ -1,4 +1,5 @@
-// Sjezd: grey piste (M0), ice trough (M1), tilt / touch / keyboard controls (M2), menu, starts and results (M3).
+// Sjezd: grey piste (M0), ice trough (M1), tilt / touch / keyboard controls (M2), menu, starts and results (M3),
+// feel: camera shake and jolts, body parts, particles and ride sound (M4).
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
@@ -14,7 +15,10 @@ import { Session, type Mode } from "./game/session";
 import { DISCIPLINES, type DisciplineId } from "./data/disciplines";
 import { isTouchDevice, loadSettings, saveSettings } from "./game/settings";
 import { digitsOf, fmtTime, Hud, type Screen, type UiContext } from "./hud/hud";
-import { beep, goTone, setSound, unlockAudio } from "./audio/beep";
+import { beep, finishTone, gateTone, goTone, setSound, splitTone, unlockAudio } from "./audio/beep";
+import { RideSound } from "./audio/layers";
+import { Body } from "./render/body";
+import { Particles } from "./render/particles";
 import { getRecord, submitRecord } from "./game/records";
 import { setLang, t, type Key, type Lang } from "./i18n";
 import { Com } from "./input/com";
@@ -23,7 +27,7 @@ import { Keyboard } from "./input/keyboard";
 import { Touch } from "./input/touch";
 import { buildPiste } from "./render/pisteMesh";
 import { buildTrough } from "./render/troughMesh";
-import { surfaceOf } from "./render/world";
+import { basisAt, surfaceOf } from "./render/world";
 import { DT } from "./sim/const";
 import { initStage, tryFullscreen } from "./input/stage";
 
@@ -59,6 +63,10 @@ function startGame(): void {
   const ses = new Session(direct ? wanted : settings.discipline);
   ses.mode = settings.mode;
   const rig = new CameraRig(scene);
+  const body = new Body(scene, rig.cam);
+  const particles = new Particles(scene);
+  const ride = new RideSound();
+  const blurEl = document.getElementById("edge-blur");
   const hud = new Hud(ui);
   const kb = new Keyboard();
   const touch = new Touch(window);
@@ -282,17 +290,71 @@ function startGame(): void {
       while (ses.running && ses.cur.s < s) ses.step(ses.run.bot());
       frozen = freeze;
     };
+    (window as unknown as { sjezdLength: () => number }).sjezdLength = () => ses.run.sFin;
   }
 
   function onEvents(): void {
     for (const ev of ses.events.splice(0)) {
       if (ev === "beep") beep();
       else if (ev === "go") goTone();
-      else if (ev === "finish" && ses.result && !ses.botStart) {
-        lastPb = submitRecord(ses.discipline, ses.mode, ses.result.timeMs, ses.run.result().splits);
-        loadRecords();
-      }
+      else if (ev === "finish") {
+        finishTone();
+        if (ses.result && !ses.botStart) {
+          lastPb = submitRecord(ses.discipline, ses.mode, ses.result.timeMs, ses.run.result().splits);
+          loadRecords();
+        }
+      } else if (ev === "crash") ride.hit(8);
     }
+  }
+
+  // event tones from the live numbers: gate passed, split (green = ahead of the Coach), wall touch
+  let seenGates = 0, seenSplits = 0, seenHits = 0;
+  function onLive(): void {
+    const l = ses.run.live();
+    if (l.gatesPassed < seenGates || l.splits.length < seenSplits || l.hits < seenHits) seenGates = seenSplits = seenHits = 0;
+    if (l.gatesPassed > seenGates) gateTone();
+    if (l.splits.length > seenSplits) {
+      const i = l.splits.length - 1;
+      const g = ses.ghost.live().splits[i];
+      splitTone(g === undefined || l.splits[i] <= g);
+    }
+    if (l.hits > seenHits) ride.hit(l.hitV);
+    seenGates = l.gatesPassed;
+    seenSplits = l.splits.length;
+    seenHits = l.hits;
+  }
+
+  /** Camera feel, body parts, particles and ride sound for this frame. */
+  function feel(pose: ReturnType<typeof lerpPose>, dt: number): void {
+    const d = ses.discipline;
+    const sled = isSled(d);
+    const live = ses.run.live();
+    const riding = ses.run.moving() && ses.phase !== "MENU" && ses.phase !== "READY";
+    const f = riding ? { live, d, dt } : null;
+    if (sled) rig.updateSled(ses.frame, pose, d, f);
+    else rig.update(ses.frame, pose, undefined, f);
+    body.update(ses.phase === "MENU" ? null : d, pose.post);
+    if (blurEl) {
+      blurEl.style.opacity = rig.blur.toFixed(2);
+      blurEl.style.display = rig.blur > 0.01 ? "block" : "none";
+    }
+    const on = riding && !paused && !frozen && dt > 0;
+    if (!riding || dt === 0) particles.idle();
+    else if (sled) {
+      const s = surfaceOf(ses.frame, pose, true);
+      const side = s.b.r.scale(Math.cos(pose.beta)).addInPlace(s.b.n.scale(Math.sin(pose.beta)));
+      const at = s.pos.add(s.b.f.scale(1.2)).addInPlace(side.scale(Math.sign(live.hitV) * 0.5));
+      particles.sled(at, s.b.f, side, s.up, live.hits, live.hitV, live.stab, dt);
+    } else {
+      const b = basisAt(ses.frame, pose.s);
+      const s = surfaceOf(ses.frame, pose, false);
+      const brake = Math.max(0, -com.last.cy);
+      particles.ski(s.pos.add(b.f.scale(1.2)), b.f, b.r, pose.air ? 0 : pose.v, pose.air ? 0 : live.skidAmt, pose.air ? 0 : brake, -Math.sign(pose.psi));
+    }
+    if (riding) onLive();
+    ride.update({
+      sled, on, v: pose.v, post: pose.post, air: pose.air, aLat: live.aLat, skid: live.skidAmt, grip: live.grip, aN: live.aN,
+    });
   }
 
   let fpsAcc = 0, fpsN = 0;
@@ -322,8 +384,7 @@ function startGame(): void {
     const alpha = Math.min(1, acc / DT);
     const pose = lerpPose(ses.prev, ses.cur, alpha);
     const d = ses.discipline;
-    if (isSled(d)) rig.updateSled(ses.frame, pose, d);
-    else rig.update(ses.frame, pose);
+    feel(pose, paused || frozen ? 0 : dt);
     const gp = lerpPose(ses.ghostPrev, ses.ghostCur, alpha);
     const size = GHOST_SIZE[d];
     const gs = surfaceOf(ses.frame, gp, isSled(d));

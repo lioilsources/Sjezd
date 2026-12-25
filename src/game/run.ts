@@ -54,6 +54,20 @@ export interface Live {
   hits: number;
   /** A wall was touched within the last 0.4 s. */
   hitNow: boolean;
+  /** Feel inputs for camera, particles and sound (M4). */
+  /** Simulation clock [s], drives the deterministic camera shake. */
+  clock: number;
+  /** Normal acceleration [m/s^2] (compression, blade rattle). */
+  aN: number;
+  /** Lateral acceleration [m/s^2] (edge noise). */
+  aLat: number;
+  /** Skid amount (0 = carving). */
+  skidAmt: number;
+  /** Surface grip (< 1 = ice plate on the piste). */
+  grip: number;
+  /** Lateral speed of the last wall touch [m/s] and its age [s]. */
+  hitV: number;
+  hitAge: number;
 }
 
 export interface Run {
@@ -131,6 +145,8 @@ export function skiRun(frame: TrackFrame, p: SkiParams, gates: Gate[], line: (s:
       time: st.t, gLoad: st.gLoad, splits: st.splits, gatesPassed: st.gatePassed.filter(Boolean).length, missed: st.missed,
       lastJump: st.lastJump ? st.lastJump.length : null, skid: st.skid > 0, air: st.air,
       pushing: false, stab: false, hits: 0, hitNow: false,
+      clock: st.t, aN: st.aN, aLat: st.aLat, skidAmt: st.skid, grip: frame.prop("grip", Math.min(st.s, frame.length - 1)),
+      hitV: 0, hitAge: 99,
     }),
     done: () => st.done || dnfS !== null,
     result: () => skiResult(sim),
@@ -174,6 +190,7 @@ export function sledRun(frame: TrackFrame, p: SledParams, assisted: boolean, hum
     live: () => ({
       time: sledTime(st), gLoad: st.gLoad, splits: st.splits, gatesPassed: 0, missed: 0, lastJump: null, skid: false, air: false,
       pushing: st.pushing, stab: st.stab, hits: st.hits, hitNow: st.hits > 0 && st.t - st.hitT < 0.4,
+      clock: st.t, aN: st.gLoad * G, aLat: 0, skidAmt: 0, grip: 1, hitV: st.hitV, hitAge: st.hits > 0 ? st.t - st.hitT : 99,
     }),
     done: () => st.done,
     result: () => sledResult(sim),

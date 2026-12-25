@@ -1,4 +1,6 @@
-// Countdown and start tones (plan ch. 12 comes in M4; this is only the start signal).
+// Audio context, countdown and event tones (plan ch. 12). The ride layers are in layers.ts.
+import { SOUND } from "../data/feel";
+
 let ctx: AudioContext | null = null;
 export let soundOn = true;
 
@@ -14,6 +16,11 @@ export function unlockAudio(): void {
   } catch {
     ctx = null;
   }
+}
+
+/** The context once a gesture has unlocked it, else null. */
+export function audio(): AudioContext | null {
+  return ctx && ctx.state !== "closed" ? ctx : null;
 }
 
 export function tone(freq: number, dur: number, gain = 0.18): void {
@@ -32,5 +39,10 @@ export function tone(freq: number, dur: number, gain = 0.18): void {
   o.stop(t0 + dur + 0.02);
 }
 
-export const beep = () => tone(880, 0.12);
-export const goTone = () => tone(1320, 0.45);
+export const beep = () => tone(SOUND.beepHz, 0.12);
+export const goTone = () => tone(SOUND.goHz, 0.45);
+export const gateTone = () => tone(SOUND.gateHz, 0.05, 0.08);
+export const splitTone = (green: boolean) => tone(green ? SOUND.splitGreenHz : SOUND.splitRedHz, 0.18, 0.14);
+export function finishTone(): void {
+  SOUND.finishHz.forEach((f, i) => setTimeout(() => tone(f, i === 2 ? 0.5 : 0.14, 0.16), i * 130));
+}

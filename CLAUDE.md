@@ -26,7 +26,9 @@ npm test && npm run build && npm run golden
 - Ladicí panel (`lil-gui`) se načítá líně jen v dev nebo s `?debug`.
 - Postup: `plans/progress.yaml` → `npm run progress` přegeneruje `PROGRESS.md`. Hotovo jen s důkazem.
 - Headless kontrola obrazu: `npm run smoke` (snímky do `run/`; `CHROME_PATH` pro jiný Chromium).
-- Snímky koryta z pevných míst trati, start bobu z menu a výsledková karta: `npm run shots`. Mesh a fyzika koryta sdílí `troughProfile`.
+- Snímky 8 míst každé disciplíny do `docs/shots/` (porovnání s referencemi), start bobu a výsledková karta: `npm run shots`.
+  Mesh a fyzika koryta sdílí `troughProfile`.
+- Pocit (kamera, části těla, částice, zvuk) ladí jediný soubor `src/data/feel.ts`; simulace na něj nesahá.
 - Lidské starty jsou v `src/sim/start.ts` (čtou držená tlačítka, hrany si hledají samy), pravidla bran a oficiální čas
   v `src/sim/race.ts`. Start bota (zlaté běhy, Trenér) jde mimo ně.
 - Otevřené otázky a výchozí volby: plán kap. 20. Milníky a STOP body: kap. 17.

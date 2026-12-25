@@ -11,6 +11,8 @@ notes:
   - "Starty (kap. 9.2), co plán nechává otevřené: první odpich sjezdu a první krok rozběhu se počítají vždy celé (q = 1, jen pozdní odpich ztrácí); záběry saní mají toleranci 0,12 s jako kroky a fáze končí 0,5 s po posledním záběru; během odpichů a záběrů je řízení vypnuté, aby střídavé ←/→ nevlnilo; tlačítka držená už během odpočtu se nepočítají. Akce použitá k naskočení nestabilizuje, dokud ji hráč nepustí."
   - "Stavy kap. 9.1: FINISH je okamžik průjezdu cílem, výsledky ukazuje OUTRUN (brzdění 6 m/s², u bobu držená akce 12 m/s²). Výchozí režim nového hráče je Asistovaný. Žebříček a pořadí ve výsledcích přijdou v M7, Sdílet už je (Web Share, jinak schránka)."
   - "Stabilizace (kap. 8.2) je v jádře už v M1; v refsim není a zlaté běhy ji nepoužívají."
+  - "M4: kap. 11 nedává čísla pro otřes, ráz a částice ani hlasitosti vrstev; výchozí hodnoty jsou v `src/data/feel.ts` (jediný zdroj, simulace na ně nesahá). Klidná kamera vypíná otřes i ráz. Na iPhonu se náklon povoluje prvním ťuknutím na obrazovce před startem (Q4)."
+  - "Ikona a stránka na olin.now (M8) jsou hotové dřív, na přání Ol1na 25. 12."
   - "FOV z kap. 11 (78° / 14°) je brané jako vodorovné (`FOVMODE_HORIZONTAL_FIXED`), aby nezáviselo na poměru stran."
   - "M0 startuje startem bota (4,88 m/s) po mezerníku; startovní sekvence s odpichy přijde v M3."
   - "Na přání Ol1na (2026-12-18, „z klávesnic se ovládání ladit ještě nedá“) je vstupní část M2 (gyro, dotyk) předřazená před M1, aby šel M0 posoudit na telefonu. Zbytek pořadí platí."
@@ -85,8 +87,20 @@ items:
      started: 2026-12-21T19:40, done: 2026-12-21T20:40, evidence: "npm run smoke, npm run smoke:mobile (snímky menu, nastavení, startu)"}
   - {id: M3-A1, milestone: M3, name: "celý okruh menu → start → jízda → výsledek → znovu ve všech 8 kombinacích, restart pod 0,5 s", size: S, status: hotovo,
      started: 2026-12-21T19:40, done: 2026-12-21T20:40, evidence: "tests/session.test.ts; npm run smoke (restart → READY v prohlížeči)"}
-  - {id: M4-1, milestone: M4, name: "pocit: kamera naplno, částice, zvuk, npm run shots", size: L, status: todo}
+  - {id: M4-1, milestone: M4, name: "kamera naplno: otřes, komprese, ráz o stěnu s rozmazáním okrajů, klidná kamera", size: M, status: hotovo,
+     started: 2026-12-25T14:10, done: 2026-12-25T14:40, evidence: "src/camera/rig.ts, src/data/feel.ts; docs/shots/"}
+  - {id: M4-2, milestone: M4, name: "části těla z první osoby: špičky lyží a ruce s holemi, kapota bobu, okraj helmy, špičky bot", size: S, status: hotovo,
+     started: 2026-12-25T14:15, done: 2026-12-25T14:40, evidence: "src/render/body.ts; docs/shots/ na šířku i na výšku"}
+  - {id: M4-3, milestone: M4, name: "částice: sprška sněhu při smyku a brzdění, ledová tříšť při škrtnutí a stabilizaci", size: S, status: hotovo,
+     started: 2026-12-25T14:20, done: 2026-12-25T14:40, evidence: "src/render/particles.ts; npm run smoke bez chyb"}
+  - {id: M4-4, milestone: M4, name: "zvuk: vítr, skluz, hrany, nože po ledu, škrtnutí, odpočet 800/1200 Hz, brána, mezičas, cíl", size: M, status: hotovo,
+     started: 2026-12-25T14:25, done: 2026-12-25T14:40, evidence: "src/audio/layers.ts, src/audio/beep.ts; poslech jen na telefonu"}
+  - {id: M4-5, milestone: M4, name: "npm run shots: 8 míst na každé disciplíně do docs/shots/ (na šířku i na výšku)", size: S, status: hotovo,
+     started: 2026-12-25T14:30, done: 2026-12-25T14:45, evidence: "tools/shots.ts; docs/shots/*.jpg (64 snímků)"}
+  - {id: M4-A1, milestone: M4, name: "Ol1n porovná snímky hry s referencemi a odsouhlasí výšku kamery, náklon a rychlostní dojem", size: S, status: čeká na Ol1na}
   - {id: M5-1, milestone: M5, name: "obraz: materiály, scenérie, výkon", size: L, status: todo}
   - {id: M6-1, milestone: M6, name: "duch: záznam, přehrání, sdílení", size: M, status: todo}
   - {id: M7-1, milestone: M7, name: "žebříček: Go server, klient, verify", size: L, status: todo}
-  - {id: M8-1, milestone: M8, name: "ven: PWA, olin.now, ladění", size: M, status: todo}
+  - {id: M8-1, milestone: M8, name: "ven: PWA, ladění", size: M, status: todo}
+  - {id: M8-2, milestone: M8, name: "ikona a stránka na olin.now s odkazem Hrát v prohlížeči", size: S, status: hotovo,
+     started: 2026-12-25T13:40, done: 2026-12-25T14:15, evidence: "public/icon.svg (npm run icons); olin.now/sjezd.html (ol1n.now PR #154)"}
