@@ -64,7 +64,7 @@
   "btn.again": "Again",
   "btn.mode": "Mode",
   "gyrotest.title": "Tilt test",
-  "gyrotest.hint": "Tilt right = dot right. Top edge away = dot up. Check both landscape orientations.",
+  "gyrotest.hint": "Tilt right = dot right. Top edge away = dot up. Check it in portrait and in both landscape positions.",
   "menu.pb": "Best",
   "menu.noPb": "no time",
   "menu.keys": "1–4 = discipline · M = mode · Space = start · R = restart · C = calm camera · Esc = pause / menu",

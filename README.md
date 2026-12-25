@@ -33,7 +33,7 @@ Osobní rekordy se ukládají v prohlížeči zvlášť pro každou disciplínu 
 
 ## Ovládání na telefonu
 
-Jen na šířku. S zamčeným otáčením se hra na výšku otočí sama: drž telefon otočený doleva (horní hranou vlevo). Výchozí je ovládání náklonem (na iPhonu ťukni na „Ovládání náklonem“ kvůli povolení).
+Hraje se na výšku (telefon v ruce normálně) i na šířku, hra se přizpůsobí tomu, jak telefon držíš. Výchozí je ovládání náklonem (na iPhonu ťukni na „Ovládání náklonem“ kvůli povolení).
 Před jízdou drž telefon, jak ti sedí, a ťukni: to je kalibrace. Náklon do stran = oblouk, horní okraj od sebe = vajíčko,
 k sobě = záklon. Ťuknutí kamkoli = předskok. Dotyk: levý palec páčka, pravý palec předskok. Dvěma prsty 2× = znovu.
 V korytě platí totéž: držený prst (u Dotyku pravý palec) stabilizuje skeleton a saně.

@@ -48,27 +48,45 @@ await page.evaluate(`(() => {
 await page.waitForTimeout(800);
 await page.screenshot({ path: "run/mobile-4-stick.png" });
 console.log("hud:", await page.locator(".hud-info").textContent(), "|", await page.locator(".hud-speed").textContent());
-// portrait phone (rotation lock): the stage must be rotated to landscape
+// portrait phone held upright: the game stays in portrait (Ol1n 25. 12.)
 const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const pp = await pctx.newPage();
 pp.on("pageerror", (e) => errors.push(String(e)));
 await pp.goto(url);
 await pp.waitForTimeout(1500);
 console.log("portrait stage:", await pp.evaluate(`(() => { const s = document.getElementById("stage"); const c = document.getElementById("c"); return s.className + " canvas " + c.width + "x" + c.height; })()`));
+await pp.screenshot({ path: "run/mobile-5-portrait-menu.png" });
 await pp.locator('button[data-act="settings"]').tap();
+await pp.waitForTimeout(300);
+await pp.screenshot({ path: "run/mobile-6-portrait-settings.png" });
 await pp.locator('button[data-act="ctl-touch"]').tap();
 await pp.locator('button[data-act="back"]').tap();
 await pp.locator('button[data-act="disc-sjezd"]').tap();
 await pp.waitForTimeout(300);
-// the stage is rotated clockwise: its left half is the top of the portrait screen -> stick
+await pp.screenshot({ path: "run/mobile-7-portrait-ready.png" });
+await pp.touchscreen.tap(195, 300);
+await pp.waitForSelector(".start-ui", { state: "visible", timeout: 10000 });
+const ptap = (id: number, x: number, y: number) => pp.evaluate(`(() => {
+  const ev = (type) => window.dispatchEvent(new PointerEvent(type, { pointerId: ${id}, pointerType: "touch", clientX: ${x}, clientY: ${y}, bubbles: true }));
+  ev("pointerdown"); setTimeout(() => ev("pointerup"), 60);
+})()`);
+await pp.screenshot({ path: "run/mobile-8-portrait-gate.png" });
+await ptap(40, 195, 844 - 78);
+for (let i = 0; i < 4; i++) {
+  await pp.waitForTimeout(400);
+  await ptap(41 + i, i % 2 ? 300 : 90, 400);
+}
+console.log("portrait start done:", !(await pp.locator(".start-ui").isVisible()));
+await pp.waitForTimeout(1500);
 await pp.evaluate(`(() => {
   const ev = (type, x, y) =>
     window.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: "touch", clientX: x, clientY: y, bubbles: true }));
-  ev("pointerdown", 200, 150);
-  ev("pointermove", 150, 150);
+  ev("pointerdown", 100, 600);
+  ev("pointermove", 140, 580);
 })()`);
-await pp.waitForTimeout(300);
+await pp.waitForTimeout(800);
 console.log("portrait stick:", await pp.evaluate(`(() => { const k = document.querySelector(".stick-base"); return k ? getComputedStyle(k).display + " " + k.style.left + "," + k.style.top : "none"; })()`));
-await pp.screenshot({ path: "run/mobile-5-portrait.png" });
+console.log("portrait hud:", await pp.locator(".hud-time").textContent(), "|", await pp.locator(".hud-speed").textContent());
+await pp.screenshot({ path: "run/mobile-9-portrait-run.png" });
 console.log("errors:", errors.length ? errors.join("\n") : "none");
 await browser.close();
