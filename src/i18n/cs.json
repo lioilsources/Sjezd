@@ -55,6 +55,7 @@
   "ctl.touch": "Dotyk",
   "ctl.denied": "Náklon není povolený, ovládání dotykem.",
   "ctl.noSensor": "Čekám na data z náklonu…",
+  "ctl.allow": "Ťukni a povol náklon",
   "sens.label": "Citlivost",
   "sens.low": "Nízká",
   "sens.mid": "Střední",

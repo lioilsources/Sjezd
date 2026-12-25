@@ -55,6 +55,7 @@
   "ctl.touch": "Touch",
   "ctl.denied": "Tilt not allowed, using touch.",
   "ctl.noSensor": "Waiting for tilt data…",
+  "ctl.allow": "Tap and allow tilt",
   "sens.label": "Sensitivity",
   "sens.low": "Low",
   "sens.mid": "Medium",
