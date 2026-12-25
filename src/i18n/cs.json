@@ -64,7 +64,7 @@
   "btn.again": "Znovu",
   "btn.mode": "Režim",
   "gyrotest.title": "Test náklonu",
-  "gyrotest.hint": "Naklonění doprava = tečka doprava. Horní okraj od sebe = tečka nahoru. Ověř v obou polohách na šířku.",
+  "gyrotest.hint": "Naklonění doprava = tečka doprava. Horní okraj od sebe = tečka nahoru. Ověř na výšku i v obou polohách na šířku.",
   "menu.pb": "Rekord",
   "menu.noPb": "bez času",
   "menu.keys": "1–4 = disciplína · M = režim · mezerník = start · R = znovu · C = klidná kamera · Esc = pauza / menu",

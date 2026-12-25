@@ -25,7 +25,7 @@ import { buildPiste } from "./render/pisteMesh";
 import { buildTrough } from "./render/troughMesh";
 import { surfaceOf } from "./render/world";
 import { DT } from "./sim/const";
-import { initStage, tryLandscapeLock } from "./input/stage";
+import { initStage, tryFullscreen } from "./input/stage";
 
 const params = new URLSearchParams(location.search);
 if (params.has("gyrotest")) {
@@ -208,7 +208,7 @@ function startGame(): void {
   touch.onRestart = () => restart("READY");
   touch.onTap = () => {
     // a short delay keeps the tap that closed a result screen from starting the next run
-    if (touchUi) tryLandscapeLock();
+    if (touchUi) tryFullscreen();
     if (ses.phase === "READY" && !paused && performance.now() - readyAt > 250) {
       if (com.mode === "tilt" && !gyro.live) return;
       go();

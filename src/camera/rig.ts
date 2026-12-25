@@ -19,6 +19,9 @@ export interface SkiCamProfile {
   tuckPitchDeg: number;
 }
 
+/** Portrait: look a little down so the horizon sits in the upper part of the tall screen. */
+const PORTRAIT_PITCH = (12 * Math.PI) / 180;
+
 export const SKI_CAM: SkiCamProfile = { eyeUp: 1.55, eyeTuck: 1.05, roll: 0.6, fov0: 78, fov1: 14, shiftCx: 0.1, tuckPitchDeg: 6 };
 
 export interface SledCamProfile {
@@ -49,11 +52,22 @@ export class CameraRig {
     this.cam.inputs.clear();
     this.cam.minZ = 0.05;
     this.cam.maxZ = 3000;
-    // FOV in the plan is horizontal: keep it stable across aspect ratios.
-    this.cam.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
+    this.fitFov();
+  }
+
+  /**
+   * FOV in the plan is horizontal for landscape. In portrait the same angle is used vertically,
+   * otherwise a narrow screen would need a fisheye vertical angle.
+   */
+  private fitFov(): boolean {
+    const e = this.cam.getScene().getEngine();
+    const portrait = e.getRenderHeight() > e.getRenderWidth();
+    this.cam.fovMode = portrait ? Camera.FOVMODE_VERTICAL_FIXED : Camera.FOVMODE_HORIZONTAL_FIXED;
+    return portrait;
   }
 
   update(frame: TrackFrame, p: Pose, prof: SkiCamProfile = SKI_CAM): void {
+    const portrait = this.fitFov();
     const b0 = basisAt(frame, p.s);
     const b12 = basisAt(frame, Math.min(p.s + 12, frame.length - 1));
     const right = b0.r;
@@ -68,7 +82,7 @@ export class CameraRig {
     vdir.normalize();
     const dir = b12.f.scale(0.7).add(vdir.scale(0.3)).normalize();
     // tuck tilts the view down
-    const pitch = ((prof.tuckPitchDeg * Math.PI) / 180) * p.post;
+    const pitch = ((prof.tuckPitchDeg * Math.PI) / 180) * p.post + (portrait ? PORTRAIT_PITCH : 0);
     const d = dir.subtract(Vector3.Up().scale(Math.sin(pitch))).normalize();
     const camRight = Vector3.Cross(Vector3.Up(), d).normalize();
     const roll = prof.roll * p.lean * (this.calm ? 0.5 : 1);
@@ -81,6 +95,7 @@ export class CameraRig {
 
   updateSled(frame: TrackFrame, p: Pose, id: SledId): void {
     const prof = SLED_CAM[id];
+    const portrait = this.fitFov();
     const { pos, up, b } = surfaceOf(frame, p, true);
     const eye = pos.add(up.scale(lerp(prof.eye, prof.eyeAero, p.post)));
     // direction to the right along the ice surface
@@ -91,7 +106,8 @@ export class CameraRig {
     const dir = ahead.scale(0.7).addInPlace(vdir.scale(0.3)).normalize();
     const roll = prof.roll * p.beta * (this.calm ? 0.5 : 1);
     const camUp = b.n.scale(Math.cos(roll)).subtractInPlace(b.r.scale(Math.sin(roll)));
-    const d = dir.add(camUp.scale(Math.tan(((prof.aeroPitchDeg * Math.PI) / 180) * p.post))).normalize();
+    const pitch = ((prof.aeroPitchDeg * Math.PI) / 180) * p.post - (portrait ? PORTRAIT_PITCH : 0);
+    const d = dir.add(camUp.scale(Math.tan(pitch))).normalize();
     this.cam.upVector = camUp;
     this.cam.position.copyFrom(eye);
     this.cam.setTarget(eye.add(d));

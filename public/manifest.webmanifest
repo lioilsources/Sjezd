@@ -3,7 +3,7 @@
   "short_name": "Sjezd",
   "start_url": "./",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#9fb3c8",
   "theme_color": "#223344"
 }
