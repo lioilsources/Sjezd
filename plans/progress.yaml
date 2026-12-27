@@ -13,6 +13,7 @@ notes:
   - "Stabilizace (kap. 8.2) je v jádře už v M1; v refsim není a zlaté běhy ji nepoužívají."
   - "M4: kap. 11 nedává čísla pro otřes, ráz a částice ani hlasitosti vrstev; výchozí hodnoty jsou v `src/data/feel.ts` (jediný zdroj, simulace na ně nesahá). Klidná kamera vypíná otřes i ráz. Na iPhonu se náklon povoluje prvním ťuknutím na obrazovce před startem (Q4)."
   - "Ikona a stránka na olin.now (M8) jsou hotové dřív, na přání Ol1na 25. 12."
+  - "M5: textury jsou procedurální náhrady (kap. 19), dokud Ol1n nedodá vybrané varianty z ComfyUI. Bannery jsou text „SJEZD“ a „olin.now“, loga appek přijdou s dodávkou. Ambientní zatmavení je zapečené do barev vrcholů (stín pod stromy, odstín ledu podle sklonu stěny). Počet trojúhelníků počítá všechny instance stromů, i mimo záběr."
   - "FOV z kap. 11 (78° / 14°) je brané jako vodorovné (`FOVMODE_HORIZONTAL_FIXED`), aby nezáviselo na poměru stran."
   - "M0 startuje startem bota (4,88 m/s) po mezerníku; startovní sekvence s odpichy přijde v M3."
   - "Na přání Ol1na (2026-12-18, „z klávesnic se ovládání ladit ještě nedá“) je vstupní část M2 (gyro, dotyk) předřazená před M1, aby šel M0 posoudit na telefonu. Zbytek pořadí platí."
@@ -98,7 +99,17 @@ items:
   - {id: M4-5, milestone: M4, name: "npm run shots: 8 míst na každé disciplíně do docs/shots/ (na šířku i na výšku)", size: S, status: hotovo,
      started: 2026-12-25T14:30, done: 2026-12-25T14:45, evidence: "tools/shots.ts; docs/shots/*.jpg (64 snímků)"}
   - {id: M4-A1, milestone: M4, name: "Ol1n porovná snímky hry s referencemi a odsouhlasí výšku kamery, náklon a rychlostní dojem", size: S, status: čeká na Ol1na}
-  - {id: M5-1, milestone: M5, name: "obraz: materiály, scenérie, výkon", size: L, status: todo}
+  - {id: M5-1, milestone: M5, name: "sníh (manšestr, třpyt), modré čáry, ledové plotny, svah se šumem za okrajem", size: M, status: hotovo,
+     started: 2026-12-27T09:00, done: 2026-12-27T10:30, evidence: "src/render/pisteMesh.ts, src/render/textures.ts; docs/shots/sjezd-*"}
+  - {id: M5-2, milestone: M5, name: "scenérie sjezdovky: brány, sítě na tyčích, smrky (hustě v Lesní rouře), budka, cílový oblouk, tribuny, bannery", size: M, status: hotovo,
+     started: 2026-12-27T09:00, done: 2026-12-27T10:30, evidence: "src/render/pisteMesh.ts, src/render/trees.ts"}
+  - {id: M5-3, milestone: M5, name: "koryto: lesklý led s rýhami, skořepina, podpěry, stříšky se žebry a panely, světla, cedule K1–K9, tabule po 100 m, start, terén s mostem", size: L, status: hotovo,
+     started: 2026-12-27T09:40, done: 2026-12-27T10:50, evidence: "src/render/troughMesh.ts; docs/shots/{bob,skeleton,sane}-*"}
+  - {id: M5-4, milestone: M5, name: "pozadí: obloha s přechodem, horská panorama na válci", size: S, status: hotovo,
+     started: 2026-12-27T09:30, done: 2026-12-27T11:10, evidence: "src/render/sky.ts"}
+  - {id: M5-5, milestone: M5, name: "výkon: dynamické rozlišení, líné načítání tratí, rozpočty kap. 13.4", size: M, status: hotovo,
+     started: 2026-12-27T10:50, done: 2026-12-27T11:20, evidence: "src/render/perf.ts; npm run shots vypisuje rozpočet: sjezdovka 160k, koryto 194k trojúhelníků (strop 250k), do 35 meshů; JS 461 kB gzip (strop 1,8 MB)"}
+  - {id: M5-A1, milestone: M5, name: "rozpočty platí na referenčním telefonu a hra vypadá jako hotová věc", size: S, status: čeká na Ol1na}
   - {id: M6-1, milestone: M6, name: "duch: záznam, přehrání, sdílení", size: M, status: todo}
   - {id: M7-1, milestone: M7, name: "žebříček: Go server, klient, verify", size: L, status: todo}
   - {id: M8-1, milestone: M8, name: "ven: PWA, ladění", size: M, status: todo}

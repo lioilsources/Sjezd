@@ -1,7 +1,9 @@
 // Headless phone smoke run: menu, settings, touch layout, skeleton push start with taps, stick drag, portrait. Screenshots to run/.
 import { chromium } from "playwright";
 
-const url = process.argv[2] ?? "http://localhost:5188/";
+// ?scale=2 renders coarser: the software renderer is too slow for the sim to keep real time at full size
+const arg = process.argv[2] ?? "http://localhost:5188/";
+const url = `${arg}${arg.includes("?") ? "&" : "?"}scale=2`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
@@ -20,7 +22,7 @@ await page.locator('button[data-act="disc-skeleton"]').tap();
 await page.waitForTimeout(400);
 await page.screenshot({ path: "run/mobile-2-ready.png" });
 await page.touchscreen.tap(600, 200);
-await page.waitForSelector(".start-ui", { state: "visible", timeout: 10000 });
+await page.waitForSelector(".start-ui", { state: "visible", timeout: 30000 });
 // push run: alternate the halves, tap the start button (bottom centre) once the prompt says so
 const tap = (id: number, x: number, y: number) => page.evaluate(`(() => {
   const ev = (type) => window.dispatchEvent(new PointerEvent(type, { pointerId: ${id}, pointerType: "touch", clientX: ${x}, clientY: ${y}, bubbles: true }));
@@ -65,7 +67,7 @@ await pp.locator('button[data-act="disc-sjezd"]').tap();
 await pp.waitForTimeout(300);
 await pp.screenshot({ path: "run/mobile-7-portrait-ready.png" });
 await pp.touchscreen.tap(195, 300);
-await pp.waitForSelector(".start-ui", { state: "visible", timeout: 10000 });
+await pp.waitForSelector(".start-ui", { state: "visible", timeout: 30000 });
 const ptap = (id: number, x: number, y: number) => pp.evaluate(`(() => {
   const ev = (type) => window.dispatchEvent(new PointerEvent(type, { pointerId: ${id}, pointerType: "touch", clientX: ${x}, clientY: ${y}, bubbles: true }));
   ev("pointerdown"); setTimeout(() => ev("pointerup"), 60);
