@@ -2,7 +2,7 @@
 // feel: camera shake and jolts, body parts, particles and ride sound (M4).
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
-import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
@@ -25,8 +25,8 @@ import { Com } from "./input/com";
 import { Gyro, type Sensitivity } from "./input/gyro";
 import { Keyboard } from "./input/keyboard";
 import { Touch } from "./input/touch";
-import { buildPiste } from "./render/pisteMesh";
-import { buildTrough } from "./render/troughMesh";
+import { buildSky } from "./render/sky";
+import { DynamicResolution } from "./render/perf";
 import { basisAt, surfaceOf } from "./render/world";
 import { DT } from "./sim/const";
 import { initStage, tryFullscreen } from "./input/stage";
@@ -46,11 +46,12 @@ function startGame(): void {
   // Cap the render resolution at 2x device pixels (phones report 3x).
   engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2));
   const scene = new Scene(engine);
-  scene.clearColor = new Color4(0.62, 0.72, 0.84, 1);
-  scene.fogMode = Scene.FOGMODE_LINEAR;
-  scene.fogStart = 250;
-  scene.fogEnd = 900;
-  scene.fogColor = new Color3(0.62, 0.72, 0.84);
+  buildSky(scene);
+  // headless tools: ?fixedres keeps the native resolution (shots), ?scale=N renders N times coarser (smoke runs
+  // on a slow software renderer); both switch the dynamic resolution off
+  const scale = Number(params.get("scale"));
+  if (scale > 0) engine.setHardwareScalingLevel(scale);
+  const dynRes = params.has("fixedres") || scale > 0 ? null : new DynamicResolution(engine);
   const hemi = new HemisphericLight("sky", new Vector3(0, 1, 0), scene);
   hemi.intensity = 0.65;
   hemi.groundColor = new Color3(0.35, 0.38, 0.45);
@@ -81,17 +82,26 @@ function startGame(): void {
   com.setMode(settings.control ?? (touchUi && Gyro.supported() ? "tilt" : "touch"));
   if (com.mode === "tilt" && !gyro.needsPermission()) void gyro.enable();
 
-  // Both tracks share the scene; each is built on first use and only one is enabled.
+  // Both tracks share the scene. Each track's code is loaded and built only when a discipline on it is
+  // picked (plan ch. 13.4); only one track is enabled.
   const tracks = new Map<string, AbstractMesh[]>();
+  const pending = new Set<string>();
   function showTrack(): void {
     const id = ses.frame.recipe.id;
-    if (!tracks.has(id)) {
-      const n = scene.meshes.length;
-      if (isSled(ses.discipline)) buildTrough(scene, ses.frame, ses.run.sFin);
-      else buildPiste(scene, ses.frame, ses.gates, ses.run.sFin);
-      tracks.set(id, scene.meshes.slice(n));
-    }
     for (const [k, meshes] of tracks) for (const m of meshes) m.setEnabled(k === id);
+    if (tracks.has(id) || pending.has(id)) return;
+    pending.add(id);
+    const frame = ses.frame, gates = ses.gates, sFin = ses.run.sFin;
+    const load: Promise<() => void> = isSled(ses.discipline)
+      ? import("./render/troughMesh").then((m) => () => m.buildTrough(scene, frame, sFin))
+      : import("./render/pisteMesh").then((m) => () => m.buildPiste(scene, frame, gates, sFin));
+    void load.then((build) => {
+      const n = scene.meshes.length;
+      build();
+      tracks.set(id, scene.meshes.slice(n));
+      pending.delete(id);
+      showTrack();
+    });
   }
 
   // Coach ghost: translucent box silhouette, sized per discipline
@@ -291,6 +301,19 @@ function startGame(): void {
       frozen = freeze;
     };
     (window as unknown as { sjezdLength: () => number }).sjezdLength = () => ses.run.sFin;
+    (window as unknown as { sjezdReady: () => boolean }).sjezdReady = () => tracks.has(ses.frame.recipe.id);
+    // budgets (plan ch. 13.4): draw calls and triangles of the last frame
+    const w = window as unknown as { sjezdScene: unknown; sjezdStats: () => string };
+    w.sjezdScene = scene;
+    w.sjezdStats = () => {
+      const active = scene.getActiveMeshes();
+      let tris = 0;
+      for (let i = 0; i < active.length; i++) {
+        const m = active.data[i];
+        tris += (m.getTotalIndices() / 3) * Math.max(1, (m as unknown as { thinInstanceCount?: number }).thinInstanceCount ?? 1);
+      }
+      return `meshes ${active.length} · tris ${Math.round(tris / 1000)}k · scaling ${engine.getHardwareScalingLevel().toFixed(2)}`;
+    };
   }
 
   function onEvents(): void {
@@ -359,7 +382,9 @@ function startGame(): void {
 
   let fpsAcc = 0, fpsN = 0;
   engine.runRenderLoop(() => {
-    const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
+    const raw = engine.getDeltaTime() / 1000;
+    const dt = Math.min(raw, 0.1);
+    if (!paused && !frozen && !document.hidden) dynRes?.frame(raw);
     fpsAcc += dt;
     fpsN++;
     if (fpsAcc > 0.5) {

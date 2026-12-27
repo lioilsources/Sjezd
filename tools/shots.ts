@@ -15,8 +15,8 @@ for (const d of ["sjezd", "bob", "skeleton", "sane"]) {
     const page = await browser.newPage({ viewport });
     page.on("pageerror", (e) => errors.push(`${d}: ${e}`));
     page.on("console", (m) => { if (m.type() === "error") errors.push(`${d}: ${m.text()}`); });
-    await page.goto(`${base}?debug&lang=cs&d=${d}`);
-    await page.waitForFunction("window.sjezdSeek && window.sjezdLength");
+    await page.goto(`${base}?debug&fixedres&lang=cs&d=${d}`);
+    await page.waitForFunction("window.sjezdSeek && window.sjezdLength && window.sjezdReady && window.sjezdReady()");
     await page.addStyleTag({ content: ".lil-gui{display:none!important}" });
     const len = (await page.evaluate("window.sjezdLength()")) as number;
     for (const [i, f] of PLACES.entries()) {
@@ -24,6 +24,7 @@ for (const d of ["sjezd", "bob", "skeleton", "sane"]) {
       await page.waitForTimeout(400);
       await page.screenshot({ path: `docs/shots/${d}-${view}-${i + 1}.jpg`, type: "jpeg", quality: 78 });
     }
+    if (view === "landscape") console.log(d, "budget:", await page.evaluate("window.sjezdStats()"));
     await page.close();
   }
   console.log(d, "8 places x 2 views");

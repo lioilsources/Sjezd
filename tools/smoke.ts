@@ -8,7 +8,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors: string[] = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-await page.goto(`${url}${url.includes("?") ? "&" : "?"}lang=cs`);
+await page.goto(`${url}${url.includes("?") ? "&" : "?"}lang=cs&scale=2`);
 await page.waitForTimeout(1500);
 await page.screenshot({ path: "run/smoke-0-menu.png" });
 await page.locator('button[data-act="mode-manual"]').click();
