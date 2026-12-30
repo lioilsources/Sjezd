@@ -111,5 +111,8 @@
   "crash.gate": "Minutá brána",
   "share.text": "{disc} ({mode}) za {time} ve hře Sjezd",
   "share.copied": "Zkopírováno do schránky",
-  "share.done": "Odesláno"
+  "share.done": "Odesláno",
+  "set.ghost": "Duch",
+  "ghost.pb": "Můj rekord",
+  "ghost.coach": "Trenér"
 }

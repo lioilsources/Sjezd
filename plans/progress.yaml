@@ -9,6 +9,7 @@ notes:
   - "Kap. 12 „jen na šířku, na výšku výzva otočit“ neplatí: Ol1n 25. 12. „mobil držím v ruce na výšku, na mobilu chci hrát sjezd v portrait módu“. Hra jede na výšku i na šířku podle držení telefonu; vynucené otočení z 19. 12. je pryč. Na výšku je FOV z kap. 11 svislý (jinak by byl obraz rybí oko) a kamera je skloněná o 12° dolů, aby obzor nebyl uprostřed."
   - "Výběr disciplíny je od M3 v menu (dlaždice s rekordem); Ol1n 21. 12. na M1 přepínání na úvodní obrazovce nenašel."
   - "Starty (kap. 9.2), co plán nechává otevřené: první odpich sjezdu a první krok rozběhu se počítají vždy celé (q = 1, jen pozdní odpich ztrácí); záběry saní mají toleranci 0,12 s jako kroky a fáze končí 0,5 s po posledním záběru; během odpichů a záběrů je řízení vypnuté, aby střídavé ←/→ nevlnilo; tlačítka držená už během odpočtu se nepočítají. Akce použitá k naskočení nestabilizuje, dokud ji hráč nepustí."
+  - "Záznam (kap. 15.1): hlavička má navíc `timeMs` a `steps`, aby šel záznam po přehrání ověřit. Formát je `base64url(JSON hlavičky).base64url(RLE)`, RLE po čtveřicích [počet 1–255, cx, cy, bity]. Zaznamenává se každý krok fází START a RUN; Session kvantizuje vstup ještě jednou (Com už to dělá), takže záznam drží přesně to, co dostala jízda. Duch rekordu přehrává záznam od prvního kroku startu krok za krokem s hráčem, Trenér dál vyjíždí s prvním pohybem hráče. Volba ducha v Nastavení (Můj rekord / Trenér, výchozí Můj rekord, bez rekordu jede Trenér). Záznam rekordu leží zvlášť v `sjezd.replay.<disciplína>.<režim>`."
   - "Stavy kap. 9.1: FINISH je okamžik průjezdu cílem, výsledky ukazuje OUTRUN (brzdění 6 m/s², u bobu držená akce 12 m/s²). Výchozí režim nového hráče je Asistovaný. Žebříček a pořadí ve výsledcích přijdou v M7, Sdílet už je (Web Share, jinak schránka)."
   - "Stabilizace (kap. 8.2) je v jádře už v M1; v refsim není a zlaté běhy ji nepoužívají."
   - "M4: kap. 11 nedává čísla pro otřes, ráz a částice ani hlasitosti vrstev; výchozí hodnoty jsou v `src/data/feel.ts` (jediný zdroj, simulace na ně nesahá). Klidná kamera vypíná otřes i ráz. Na iPhonu se náklon povoluje prvním ťuknutím na obrazovce před startem (Q4)."
@@ -109,8 +110,10 @@ items:
      started: 2026-12-27T09:30, done: 2026-12-27T11:10, evidence: "src/render/sky.ts"}
   - {id: M5-5, milestone: M5, name: "výkon: dynamické rozlišení, líné načítání tratí, rozpočty kap. 13.4", size: M, status: hotovo,
      started: 2026-12-27T10:50, done: 2026-12-27T11:20, evidence: "src/render/perf.ts; npm run shots vypisuje rozpočet: sjezdovka 160k, koryto 194k trojúhelníků (strop 250k), do 35 meshů; JS 461 kB gzip (strop 1,8 MB)"}
-  - {id: M5-A1, milestone: M5, name: "rozpočty platí na referenčním telefonu a hra vypadá jako hotová věc", size: S, status: čeká na Ol1na}
-  - {id: M6-1, milestone: M6, name: "duch: záznam, přehrání, sdílení", size: M, status: todo}
+  - {id: M5-A1, milestone: M5, name: "rozpočty platí na referenčním telefonu a hra vypadá jako hotová věc", size: S, status: "čeká na Ol1na",
+     evidence: "Ol1n 30. 12.: na telefonu plynule; vzhled „skoro“, co chybí zatím neřekl; textury z ComfyUI na SPARKu (domluveno s Director)"}
+  - {id: M6-1, milestone: M6, name: "duch: záznam, přehrání, sdílení", size: M, status: hotovo,
+     started: 2026-12-30T21:00, done: 2026-12-30T21:50, evidence: "src/game/replay.ts; tests/replay.test.ts (8 kombinací: přehraný záznam dá stejný čas na ms, změněný záznam neprojde, duch rekordu dojede s nahraným časem); run/ghost-*.png"}
   - {id: M7-1, milestone: M7, name: "žebříček: Go server, klient, verify", size: L, status: todo}
   - {id: M8-1, milestone: M8, name: "ven: PWA, ladění", size: M, status: todo}
   - {id: M8-2, milestone: M8, name: "ikona a stránka na olin.now s odkazem Hrát v prohlížeči", size: S, status: hotovo,

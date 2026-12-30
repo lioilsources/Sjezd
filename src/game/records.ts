@@ -40,3 +40,22 @@ export function submitRecord(d: DisciplineId, m: Mode, timeMs: number, splits: n
   }
   return { prev, isNew };
 }
+
+/** Record of the personal-best run, kept apart from the times list (plan ch. 15.2). */
+const replayKey = (d: DisciplineId, m: Mode) => `sjezd.replay.${d}.${m}`;
+
+export function getReplay(d: DisciplineId, m: Mode): string | null {
+  try {
+    return localStorage.getItem(replayKey(d, m));
+  } catch {
+    return null;
+  }
+}
+
+export function saveReplay(d: DisciplineId, m: Mode, replay: string): void {
+  try {
+    localStorage.setItem(replayKey(d, m), replay);
+  } catch {
+    /* storage unavailable or full */
+  }
+}
