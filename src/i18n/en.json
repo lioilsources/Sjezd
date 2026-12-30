@@ -111,5 +111,8 @@
   "crash.gate": "Missed gate",
   "share.text": "{disc} ({mode}) in {time} in Sjezd",
   "share.copied": "Copied to clipboard",
-  "share.done": "Shared"
+  "share.done": "Shared",
+  "set.ghost": "Ghost",
+  "ghost.pb": "My record",
+  "ghost.coach": "Coach"
 }

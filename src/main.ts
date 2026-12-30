@@ -19,7 +19,8 @@ import { beep, finishTone, gateTone, goTone, setSound, splitTone, unlockAudio } 
 import { RideSound } from "./audio/layers";
 import { Body } from "./render/body";
 import { Particles } from "./render/particles";
-import { getRecord, submitRecord } from "./game/records";
+import { getRecord, getReplay, saveReplay, submitRecord } from "./game/records";
+import { decodeReplay, type Replay } from "./game/replay";
 import { setLang, t, type Key, type Lang } from "./i18n";
 import { Com } from "./input/com";
 import { Gyro, type Sensitivity } from "./input/gyro";
@@ -129,9 +130,23 @@ function startGame(): void {
   };
   loadRecords();
 
+  // personal-record ghost: decoded and checked by replay once per stored record
+  let ghostCache: { raw: string; rep: Replay | null } | null = null;
+  function pbGhost(): Replay | null {
+    if (settings.ghost !== "pb") return null;
+    const raw = getReplay(ses.discipline, ses.mode);
+    if (!raw) return null;
+    if (ghostCache?.raw !== raw) {
+      const rep = decodeReplay(raw);
+      ghostCache = { raw, rep: rep && ses.checkReplay(rep) ? rep : null };
+    }
+    return ghostCache.rep;
+  }
+
   /** Back to the start line: READY (restart, plan ch. 9.1: under 0.5 s) or the menu. */
   function restart(phase: "READY" | "MENU" = "READY", bot = false): void {
     ses.botStart = bot;
+    ses.ghostReplay = bot ? null : pbGhost();
     ses.reset(phase);
     kb.reset();
     hud.resetRun();
@@ -277,6 +292,9 @@ function startGame(): void {
       settings.sound = act === "sound-on";
       setSound(settings.sound);
       saveSettings(settings);
+    } else if (act === "ghost-pb" || act === "ghost-coach") {
+      settings.ghost = act === "ghost-pb" ? "pb" : "coach";
+      saveSettings(settings);
     } else if (act === "lang-cs" || act === "lang-en") setLang(act.slice(5) as Lang);
   });
   ui.addEventListener("change", (e) => {
@@ -324,6 +342,8 @@ function startGame(): void {
         finishTone();
         if (ses.result && !ses.botStart) {
           lastPb = submitRecord(ses.discipline, ses.mode, ses.result.timeMs, ses.run.result().splits);
+          const rep = lastPb.isNew ? ses.replay() : null;
+          if (rep) saveReplay(ses.discipline, ses.mode, rep);
           loadRecords();
         }
       } else if (ev === "crash") ride.hit(8);
@@ -414,6 +434,10 @@ function startGame(): void {
     const size = GHOST_SIZE[d];
     const gs = surfaceOf(ses.frame, gp, isSled(d));
     ghost.scaling.set(size[0], size[1], size[2]);
+    // the record ghost is gold, the Coach cyan
+    const pbG = ses.ghostKind === "pb";
+    ghostMat.diffuseColor.set(pbG ? 1.0 : 0.3, pbG ? 0.8 : 0.9, pbG ? 0.25 : 1.0);
+    ghostMat.emissiveColor.set(pbG ? 0.5 : 0.1, pbG ? 0.35 : 0.4, pbG ? 0.05 : 0.5);
     ghost.position = gs.pos.add(gs.up.scale(size[1] / 2));
     Quaternion.FromLookDirectionLHToRef(gs.b.f, gs.up, ghost.rotationQuaternion!);
     // fade the ghost out when it is close to the eye, so it never blocks the view
@@ -422,7 +446,7 @@ function startGame(): void {
     ghost.isVisible = ses.ghost.moving() && ses.phase !== "MENU" && ses.phase !== "READY" && ghostMat.alpha > 0.01;
     const ctx: UiContext = {
       touchUi, control: com.mode, tiltLive: gyro.live, tiltDenied: gyro.denied, tiltAsk: gyro.needsPermission() && !gyro.enabled,
-      sensitivity: gyro.sensitivity, paused, calm: rig.calm, screen, sound: settings.sound, nick: settings.nick,
+      sensitivity: gyro.sensitivity, paused, calm: rig.calm, screen, sound: settings.sound, ghost: settings.ghost, nick: settings.nick,
       records, lastPb, note,
     };
     hud.update(ses, com.last.cx, com.last.cy, ctx, com.mode === "touch" ? touch.stick : null);

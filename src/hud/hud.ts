@@ -24,6 +24,7 @@ export interface UiContext {
   calm: boolean;
   screen: Screen;
   sound: boolean;
+  ghost: "pb" | "coach";
   nick: string;
   /** Records of the current mode per discipline. */
   records: Partial<Record<DisciplineId, Record_>>;
@@ -267,6 +268,7 @@ export class Hud {
     }
     h += row(t("set.calm"), opt("calm-on", t("set.on"), ui.calm) + opt("calm-off", t("set.off"), !ui.calm));
     h += row(t("set.sound"), opt("sound-on", t("set.on"), ui.sound) + opt("sound-off", t("set.off"), !ui.sound));
+    h += row(t("set.ghost"), opt("ghost-pb", t("ghost.pb"), ui.ghost === "pb") + opt("ghost-coach", t("ghost.coach"), ui.ghost === "coach"));
     h += row(t("set.lang"), opt("lang-cs", "Čeština", lang === "cs") + opt("lang-en", "English", lang === "en"));
     const nick = ui.nick.replace(/[<>"&]/g, "");
     h += row(t("set.nick"), `<input class="nick" maxlength="16" value="${nick}" data-act="nick">`);
@@ -279,7 +281,7 @@ export class Hud {
     const mode = t(`mode.${ses.mode}` as Key);
     const r = ui.records[d];
     let h = `<h2>${t(`disc.${d}` as Key)} · ${mode}</h2>`;
-    if (r) h += `<p class="dim">${t("menu.pb")} ${fmtMs(r.timeMs, d)}</p>`;
+    if (r) h += `<p class="dim">${t("menu.pb")} ${fmtMs(r.timeMs, d)} · ${t("set.ghost")}: ${t(ses.ghostKind === "pb" ? "ghost.pb" : "ghost.coach")}</p>`;
     if (ui.touchUi && ui.control === "tilt") {
       h += `<h2>${ui.tiltLive ? t("ready.tap") : ui.tiltAsk ? t("ctl.allow") : t("ctl.noSensor")}</h2><p class="dim">${t(`ready.tiltControls.${ck}` as Key)}</p>`;
     } else if (ui.touchUi) {
@@ -302,7 +304,7 @@ export class Hud {
     const pb = ui.lastPb;
     if (pb?.isNew) h += `<p class="pb">${pb.prev ? `${t("result.newPb")} (${signed((o.timeMs - pb.prev.timeMs) / 1000, digits)})` : t("result.firstPb")}</p>`;
     else if (pb?.prev) h += `<p>${t("result.vsPb")} ${signed((o.timeMs - pb.prev.timeMs) / 1000, digits)}</p>`;
-    if (g.finished) h += `<p class="dim">${t("result.vsGhost")} ${signed(r.timeExact - g.timeExact, digits)}</p>`;
+    if (g.finished && ses.ghostKind === "coach") h += `<p class="dim">${t("result.vsGhost")} ${signed(r.timeExact - g.timeExact, digits)}</p>`;
     h += `<p>${t("result.splits")}: ${r.splits.map((x) => fmtTime(x, digits)).join(" / ")}</p>` +
       `<p>${t("result.vmax")}: ${r.vmax.toFixed(1)} km/h · ${t("result.gmax")}: ${r.gmax.toFixed(2)}</p>` +
       (r.jumps.length ? `<p>${t("result.jumps")}: ${r.jumps.map((j) => j.length.toFixed(1) + " m").join(", ")}</p>` : "") +
