@@ -30,6 +30,8 @@ npm test && npm run build && npm run golden
   Mesh a fyzika koryta sdílí `troughProfile`.
 - Pocit (kamera, části těla, částice, zvuk) ladí `src/data/feel.ts`, obraz (barvy, hustoty, výkon) `src/data/look.ts`;
   simulace na ně nesahá. Tratě se stavějí líně (`import()` při výběru disciplíny).
+- Textury z ComfyUI (kap. 19): `npm run textures` přes `sparkctl exec sjezd comfyui …` (Qwen-Image, dlaždice řezem po
+  nejmenším rozdílu a lehkým inpaintem), varianty do `run/textures/`. `COMFY_URL` z prostředí (`.env.example`).
 - Headless: `?fixedres` (snímky v plném rozlišení), `?scale=2` (smoke testy na pomalém softwarovém rendereru).
 - Lidské starty jsou v `src/sim/start.ts` (čtou držená tlačítka, hrany si hledají samy), pravidla bran a oficiální čas
   v `src/sim/race.ts`. Start bota (zlaté běhy, Trenér) jde mimo ně.

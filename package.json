@@ -15,15 +15,18 @@
     "progress": "tsx tools/progress.ts",
     "smoke": "tsx tools/smoke.ts",
     "smoke:mobile": "tsx tools/smokeMobile.ts",
-    "icons": "tsx tools/icons.ts"
+    "icons": "tsx tools/icons.ts",
+    "textures": "tsx tools/textures.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
     "lil-gui": "^0.21.0",
     "playwright": "^1.66.1",
+    "pngjs": "^7.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",
     "vite": "^8.4.4",
